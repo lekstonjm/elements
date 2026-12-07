@@ -210,7 +210,7 @@ export class LevelScreen {
       <p>À chaque étape :</p>
       <ol><li><b>Complète</b> l’égalité : choisis le morceau qui remplace le « ? ».</li>
       <li><b>Justifie</b>-la : choisis la raison qui la rend vraie, une définition, un postulat, une notion commune ou une proposition déjà démontrée.</li></ol>
-      <p>En mode <b>Difficile</b> (case en haut), il n’y a plus de liste : on touche soi-même le morceau sur la figure, puis on valide.</p>
+      <p>En mode <b>Difficile</b> (case en haut), il n’y a plus de liste : on touche soi-même le morceau sur la figure, et l’on cite la raison parmi toutes celles du livre.</p>
       <p>Certaines étapes demandent plutôt de <b>construire</b> sur la figure. Chaque erreur coûte une étoile ; la démonstration avance quand la réponse est juste.</p>`;
     help.addEventListener('toggle', () => {
       if (!help.open) { this.store.settings.proofHelpSeen = true; this.store.save(); }

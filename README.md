@@ -49,9 +49,10 @@ la manière de Byrne.
   (I.5), mener une parallèle (I.32), décrire les trois carrés (I.47)…
 - I.4 se démontre par une **superposition animée**.
 
-- **Mode difficile** (case « Difficile » en haut de l’écran) : plus de liste de
+- **Mode difficile** (case « Difficile » en haut de l’écran) : plus de listes de
   choix, il faut désigner le morceau qui manque **directement sur la figure**
-  (un nouveau toucher au même endroit passe au morceau suivant), puis valider.
+  (un nouveau toucher au même endroit passe au morceau suivant), puis **citer
+  la raison** parmi toutes celles dont on dispose, sans aide.
 - Les raisonnements par l’absurde (I.6, 7, 14, 19, 25, 27, 39, 40…) sont
   marqués : les étapes faites sous la supposition à réfuter sont bordées de
   pointillés rouges.

@@ -41,8 +41,24 @@ h1, h2 { font-family: var(--caps); font-weight: normal; letter-spacing: .04em; }
 .btn.small { font-size: .85rem; padding: .25em .7em; }
 .actions { display: flex; gap: .7em; flex-wrap: wrap; margin: 1em 0; }
 .small { font-size: .88em; color: var(--ink-2); }
-.toggle { font-family: var(--caps); font-size: .95rem; cursor: pointer; user-select: none; }
-.toggle input { accent-color: var(--red); }
+.toggle {
+  font-family: var(--caps); font-size: .95rem; cursor: pointer; user-select: none;
+  display: inline-flex; align-items: center; gap: .45em; white-space: nowrap;
+}
+/* Case à cocher à la Byrne : un carré d'encre qui se remplit de couleur. */
+.toggle input {
+  appearance: none; -webkit-appearance: none; margin: 0; flex: none; cursor: pointer;
+  width: 1.05em; height: 1.05em; border: 1.5px solid var(--ink); background: var(--paper);
+  display: inline-grid; place-content: center; transition: background .15s;
+}
+.toggle input::before {
+  content: ''; width: .62em; height: .62em; background: var(--red);
+  clip-path: polygon(0 0, 100% 0, 0 100%); transform: scale(0); transition: transform .15s;
+}
+.toggle input:checked::before { transform: scale(1); }
+.toggle input:checked { background: var(--yellow); }
+.toggle input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.toggle:hover input { box-shadow: 0 0 0 2px rgba(0, 0, 0, .08); }
 
 /* ----------------------------------------------------------- titre -- */
 .home { max-width: 1100px; margin: 0 auto; padding: 2.5em 1.5em 4em; }
@@ -270,7 +286,29 @@ line.hl { stroke-width: 8; }
 .blank-sel.wrong-sel { animation: shake .35s; }
 .hard-mark { font-family: var(--caps); font-size: .75rem; color: var(--blue); }
 .hard-badge { font-family: var(--caps); color: var(--blue); margin: .2em 0; }
-.hard-toggle input { accent-color: var(--blue); }
+.hard-toggle input::before { background: var(--blue); }
+.hard-toggle input:checked { background: var(--red); }
+.cite { display: flex; flex-direction: column; gap: 6px; }
+.cite-fam { display: flex; gap: .6em; align-items: baseline; border-left: 4px solid; padding-left: .5em; }
+.cite-fam.fam-def { border-color: var(--blue); }
+.cite-fam.fam-post { border-color: var(--yellow); }
+.cite-fam.fam-nc { border-color: var(--ink); }
+.cite-fam.fam-prop { border-color: var(--red); }
+.cite-fam.fam-hyp { border-color: #b5a98f; }
+.cite-name { font-family: var(--caps); font-size: .8rem; color: var(--ink-2); min-width: 8.5em; flex: none; }
+.cite-keys { display: flex; flex-wrap: wrap; gap: 4px; }
+.cite-key {
+  font-family: var(--caps); font-size: .85rem; background: #fffaf0; cursor: pointer;
+  border: 1px solid rgba(0, 0, 0, .3); min-width: 2.2em; padding: .15em .35em;
+}
+.cite-key:hover { border-color: var(--ink); background: #fff; }
+.cite-key.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.cite-text { font-size: .85rem; min-height: 2.6em; margin: .3em 0; color: var(--ink-2); }
+.cite-text b { font-family: var(--caps); font-weight: normal; color: var(--ink); }
+@media (max-width: 900px) {
+  .cite-fam { flex-direction: column; gap: 3px; }
+  .cite-name { min-width: 0; }
+}
 
 /* Étapes faites sous une supposition qui sera reconnue absurde. */
 .proof .steps li.absurd, .proof .current.absurd { border-left: 3px dotted var(--red); padding-left: 2.2em; }

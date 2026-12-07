@@ -201,6 +201,7 @@ export class ProofPlayer {
     this.blankChoices = this.blank ? shuffle([this.blank.blank, ...this.blank.alts]) : null;
     this.filled = false;
     this.sel = null;
+    this.whySel = null;
     if (!this.blank && this.phase === 'blank') this.phase = st.why ? 'why' : 'next';
     if (st.why) {
       const others = shuffle(this.pool.filter((k) => k !== st.why));
@@ -264,6 +265,8 @@ export class ProofPlayer {
       h += '<p class="ask"><span class="num">1</span> Complète : quel morceau de la figure remplace le « ? » ?</p><div class="choices">' +
         this.blankChoices.map((id) => `<button class="choice g" data-el="${id}" data-pick="${id}">${glyph(this.fig, this.pts, id)}</button>`).join('') +
         '</div>';
+    } else if (this.phase === 'why' && this.ui.hard()) {
+      h += `<p class="ask"><span class="num">${this.blank ? 2 : 1}</span> Justifie : cite la raison, sans aide.</p>` + this.citeHTML();
     } else if (this.phase === 'why') {
       h += `<p class="ask"><span class="num">${this.blank ? 2 : 1}</span> Justifie : pourquoi est-ce vrai ?</p><div class="reasons">` +
         this.whyChoices.map((k) => `<button class="reason fam-${REASONS[k].family}" data-why="${k}"><b>${REASONS[k].label}</b><span>${esc(REASONS[k].text)}</span></button>`).join('') +
@@ -277,7 +280,40 @@ export class ProofPlayer {
     c.querySelectorAll('[data-why]').forEach((b) => b.addEventListener('click', () => this.pickWhy(b)));
     c.querySelector('.next')?.addEventListener('click', () => this.complete());
     c.querySelector('.validate')?.addEventListener('click', (e) => this.validateSel(e.currentTarget));
+    c.querySelectorAll('[data-cite]').forEach((b) => b.addEventListener('click', () => {
+      this.whySel = b.dataset.cite;
+      this.renderCurrent();
+    }));
+    c.querySelector('.cite-ok')?.addEventListener('click', (e) => {
+      if (this.whySel !== this.step.why) return this.wrong(e.currentTarget);
+      this.complete();
+    });
     c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  /** Mode difficile : toutes les raisons disponibles, par familles, en abrégé. */
+  citeHTML() {
+    const fams = [
+      ['hyp', 'Hypothèse'], ['def', 'Définitions'], ['post', 'Postulats'], ['nc', 'Notions communes'], ['prop', 'Propositions'],
+    ];
+    const short = (k) => {
+      const r = REASONS[k];
+      if (r.family === 'prop') return r.label.slice(2);
+      if (r.family === 'hyp') return 'Hyp.';
+      return { TOUT: 'le tout', DBL: 'doubles', MOIT: 'moitiés' }[k] || r.label.replace(/^\D+/, '');
+    };
+    let h = '<div class="cite">';
+    for (const [f, name] of fams) {
+      const ks = this.pool.filter((k) => REASONS[k].family === f);
+      if (!ks.length) continue;
+      h += `<div class="cite-fam fam-${f}"><span class="cite-name">${name}</span><span class="cite-keys">` +
+        ks.map((k) => `<button class="cite-key ${k === this.whySel ? 'on' : ''}" data-cite="${k}" title="${esc(REASONS[k].label)}">${esc(short(k))}</button>`).join('') +
+        '</span></div>';
+    }
+    const r = this.whySel && REASONS[this.whySel];
+    h += `<p class="cite-text">${r ? `<b>${esc(r.label)}</b> ${esc(r.text)}` : 'Touche une raison pour la lire.'}</p>`;
+    h += `<div class="choices"><button class="btn primary cite-ok" ${r ? '' : 'disabled'}>Citer</button></div></div>`;
+    return h;
   }
 
   wrong(btn) {
