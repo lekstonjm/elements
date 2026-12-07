@@ -11,7 +11,9 @@ const store = {
   load() {
     try { Object.assign(this, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { /* rien */ }
   },
-  save() { localStorage.setItem(KEY, JSON.stringify({ solved: this.solved, settings: this.settings })); },
+  save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ solved: this.solved, settings: this.settings })); } catch { /* stockage indisponible */ }
+  },
   solve(id, stars) {
     this.solved[id] = Math.max(this.solved[id] || 0, stars);
     this.save();
