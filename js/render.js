@@ -1,0 +1,220 @@
+// Dessin à la manière de Byrne : traits épais colorés, angles en secteurs
+// pleins, et pictogrammes tirés de la figure elle-même.
+import * as G from './geom.js';
+
+export const COLORS = { r: '#c8342b', b: '#1f5499', y: '#e8ae17', k: '#1d1b18' };
+export const W = 900, H = 640;
+export const BOX = { x0: -40, y0: -40, x1: W + 40, y1: H + 40 };
+const NS = 'http://www.w3.org/2000/svg';
+
+export function h(tag, attrs = {}, parent = null) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== null) el.setAttribute(k, v);
+  if (parent) parent.appendChild(el);
+  return el;
+}
+
+const fmt = (n) => Math.round(n * 100) / 100;
+
+/** Chemin d'un secteur d'angle (le plus petit des deux). */
+export function sectorPath(p, v, q, r) {
+  const u1 = G.norm(G.sub(p, v)), u2 = G.norm(G.sub(q, v));
+  if (!u1 || !u2) return '';
+  const d = Math.atan2(G.cross(u1, u2), G.dot(u1, u2));
+  const a = G.add(v, G.mul(u1, r)), b = G.add(v, G.mul(u2, r));
+  return `M${fmt(v.x)},${fmt(v.y)} L${fmt(a.x)},${fmt(a.y)} A${r},${r} 0 0 ${d > 0 ? 1 : 0} ${fmt(b.x)},${fmt(b.y)} Z`;
+}
+
+// --------------------------------------------------------------- scène --
+
+/**
+ * Dessine une construction.
+ * opts.givenLines : 'full' (données dessinées) ou 'ext' (seuls les prolongements).
+ */
+export function drawScene(layer, scene, vals, opts = {}) {
+  layer.replaceChildren();
+  const hl = opts.hl || new Set();
+  const ga = h('g', { class: 'sc-angles' }, layer);
+  const gl = h('g', { class: 'sc-lines' }, layer);
+  for (const o of scene.objs) {
+    const v = vals.get(o.id);
+    if (!v || o.type === 'point') continue;
+    const col = COLORS[o.color] || COLORS.k;
+    const cls = (hl.has(o.id) ? 'hl ' : '') + (o.given ? 'given' : 'user');
+    if (o.type === 'circle') {
+      h('circle', { cx: v.c.x, cy: v.c.y, r: v.r, fill: 'none', stroke: col, 'stroke-width': o.given ? 3 : 1.8, class: cls }, gl);
+      continue;
+    }
+    if (o.given && opts.givenLines === 'ext') {
+      // Seuls les prolongements des droites de la figure sont dessinés.
+      for (const [t0, t1] of [[v.t0, 0], [1, v.t1]]) {
+        if (t1 - t0 < 1e-9) continue;
+        const c = G.clipLine({ ...v, t0, t1 }, opts.box || BOX);
+        if (c) h('line', { x1: c[0].x, y1: c[0].y, x2: c[1].x, y2: c[1].y, stroke: COLORS.k, 'stroke-width': 2.4, 'stroke-dasharray': '7 6', class: cls }, gl);
+      }
+      continue;
+    }
+    const c = G.clipLine(v, opts.box || BOX);
+    if (!c) continue;
+    h('line', {
+      x1: c[0].x, y1: c[0].y, x2: c[1].x, y2: c[1].y, stroke: col,
+      'stroke-width': o.given ? 5 : 3.2, 'stroke-linecap': 'round', class: cls,
+    }, gl);
+  }
+  if (opts.angles) {
+    for (const [p, v, q, c, r] of opts.angles) {
+      const P = vals.get('g' + p), Vv = vals.get('g' + v), Q = vals.get('g' + q);
+      if (P && Vv && Q) h('path', { d: sectorPath(P, Vv, Q, r || 40), fill: COLORS[c], class: 'given-angle' }, ga);
+    }
+  }
+  const gp = h('g', { class: 'sc-points' }, layer);
+  for (const o of scene.objs) {
+    if (o.type !== 'point' || o.hidden) continue;
+    const v = vals.get(o.id);
+    if (!v) continue;
+    h('circle', { cx: v.x, cy: v.y, r: o.given ? 5.5 : 4.2, class: 'pt' + (o.given ? ' pt-given' : '') + (hl.has(o.id) ? ' hl' : '') }, gp);
+    if (o.name && opts.labels) label(gp, v, o.name);
+  }
+}
+
+function label(g, v, name) {
+  const t = h('text', { x: v.x + 9, y: v.y - 9, class: 'lbl' }, g);
+  t.textContent = name;
+}
+
+// -------------------------------------------------------------- figure --
+
+export function elemPoints(fig, pts, id) {
+  const e = fig.elems[id];
+  return e.p.map((k) => pts[k]);
+}
+
+/** Identifiants « simples » (les parties) qui composent un élément. */
+export function leaves(fig, id) {
+  const e = fig.elems[id];
+  if (!e) return [];
+  return e.parts ? e.parts.flatMap((p) => leaves(fig, p)) : [id];
+}
+
+/**
+ * Dessine la figure d'une démonstration.
+ * visible : éléments révélés ; focus : éléments de l'étape en cours ;
+ * hl : éléments survolés (mis en valeur).
+ */
+export function drawFigure(layer, fig, pts, st) {
+  layer.replaceChildren();
+  const hl = new Set([...st.hl].flatMap((id) => leaves(fig, id)));
+  const focus = new Set([...st.focus].flatMap((id) => leaves(fig, id)));
+  const shown = (id, e) => (e.t === 'seg' || e.t === 'circ') ? st.visible.has(id) : (focus.has(id) || hl.has(id));
+  const items = Object.entries(fig.elems).filter(([id, e]) => !e.parts && shown(id, e));
+  const order = { poly: 0, circ: 1, ang: 2, seg: 3 };
+  items.sort((a, b) => order[a[1].t] - order[b[1].t] || (b[1].r || 0) - (a[1].r || 0));
+  for (const [id, e] of items) {
+    const P = elemPoints(fig, pts, id);
+    const cls = 'fig-' + e.t + (hl.has(id) ? ' hl' : '') + (st.fresh?.has(id) ? ' fresh' : '');
+    const col = COLORS[e.c];
+    if (e.t === 'seg') {
+      h('line', {
+        x1: P[0].x, y1: P[0].y, x2: P[1].x, y2: P[1].y, stroke: col, 'stroke-width': e.dash ? 3 : 5.5,
+        'stroke-dasharray': e.dash ? '9 7' : null, 'stroke-linecap': e.dash ? 'butt' : 'round', class: cls, 'data-el': id,
+      }, layer);
+    } else if (e.t === 'circ') {
+      h('circle', { cx: P[0].x, cy: P[0].y, r: G.dist(P[0], P[1]), fill: 'none', stroke: col, 'stroke-width': 1.6, class: cls }, layer);
+    } else if (e.t === 'ang') {
+      h('path', { d: sectorPath(P[0], P[1], P[2], e.r), fill: col, class: cls, 'data-el': id }, layer);
+    } else if (e.t === 'poly') {
+      h('polygon', { points: P.map((p) => `${p.x},${p.y}`).join(' '), fill: col, class: cls, 'data-el': id }, layer);
+    }
+  }
+  if (st.labels) {
+    const used = new Set();
+    for (const [id, e] of Object.entries(fig.elems)) {
+      if (!e.parts && (e.t === 'seg' || e.t === 'circ') && st.visible.has(id)) e.p.forEach((k) => used.add(k));
+    }
+    for (const k of used) label(layer, pts[k], k);
+  }
+}
+
+// ---------------------------------------------------------- pictogrammes --
+
+/** Pictogramme SVG (chaîne) d'un élément de figure, à la manière de Byrne. */
+export function glyph(fig, pts, id) {
+  if (id === 'R' || id === '2R') return rightGlyph(id === '2R' ? 2 : 1);
+  const e = fig.elems[id];
+  if (!e) return `<span class="glyph-missing">${id}</span>`;
+  const scale = fig.gs || 0.25;
+  const parts = leaves(fig, id);
+  const shapes = [];
+  let pp = [];
+  if (e.t === 'ang') {
+    const R = 18, ARM = 32;
+    const v = pts[e.p[1]];
+    for (const pid of parts) {
+      const q = fig.elems[pid];
+      const [a, , c] = q.p.map((k) => pts[k]);
+      const u1 = G.norm(G.sub(a, v)), u2 = G.norm(G.sub(c, v));
+      shapes.push({ k: 'sector', u1, u2, r: R, c: q.c });
+    }
+    const arms = new Map();
+    for (const pid of [id, ...parts]) {
+      const q = fig.elems[pid];
+      for (const k of [q.p[0], q.p[2]]) arms.set(k, G.norm(G.sub(pts[k], v)));
+    }
+    pp = [G.V(0, 0)];
+    for (const u of arms.values()) { pp.push(G.mul(u, ARM)); shapes.push({ k: 'arm', u, l: ARM }); }
+    for (const s of shapes) if (s.k === 'sector') for (let a = 0; a <= 8; a++) {
+      const th = Math.atan2(s.u1.y, s.u1.x) + (a / 8) * Math.atan2(G.cross(s.u1, s.u2), G.dot(s.u1, s.u2));
+      pp.push(G.V(Math.cos(th) * R, Math.sin(th) * R));
+    }
+    const ordered = [...shapes.filter((x) => x.k === 'sector'), ...shapes.filter((x) => x.k === 'arm')];
+    return wrap(pp, (tr) => ordered.map((s) => {
+      const o = tr(G.V(0, 0));
+      if (s.k === 'arm') {
+        const b = tr(G.mul(s.u, s.l));
+        return `<line x1="${fmt(o.x)}" y1="${fmt(o.y)}" x2="${fmt(b.x)}" y2="${fmt(b.y)}" stroke="${COLORS.k}" stroke-width="1.6" stroke-linecap="round"/>`;
+      }
+      return `<path d="${sectorPath(G.add(o, s.u1), o, G.add(o, s.u2), s.r)}" fill="${COLORS[s.c]}"/>`;
+    }).join(''));
+  }
+  // Segments et polygones : la forme réelle, à l'échelle.
+  const all = parts.map((pid) => ({ e: fig.elems[pid], P: elemPoints(fig, pts, pid) }));
+  pp = all.flatMap((x) => x.P);
+  let s = scale;
+  const bb = bbox(pp);
+  const maxW = e.t === 'seg' ? 110 : 96;
+  if (Math.max(bb.w, bb.h) * s > maxW) s = maxW / Math.max(bb.w, bb.h);
+  if (Math.max(bb.w, bb.h) * s < 22) s = 22 / Math.max(bb.w, bb.h, 1);
+  const scaled = pp.map((p) => G.mul(p, s));
+  return wrap(scaled, (tr) => all.map(({ e: q, P }) => {
+    const Q = P.map((p) => tr(G.mul(p, s)));
+    if (q.t === 'seg') {
+      return `<line x1="${fmt(Q[0].x)}" y1="${fmt(Q[0].y)}" x2="${fmt(Q[1].x)}" y2="${fmt(Q[1].y)}" stroke="${COLORS[q.c]}" stroke-width="5" stroke-linecap="round"${q.dash ? ' stroke-dasharray="4 3"' : ''}/>`;
+    }
+    return `<polygon points="${Q.map((p) => `${fmt(p.x)},${fmt(p.y)}`).join(' ')}" fill="${COLORS[q.c]}" stroke="${COLORS.k}" stroke-width="1" stroke-linejoin="round"/>`;
+  }).join(''));
+}
+
+function bbox(pp) {
+  const xs = pp.map((p) => p.x), ys = pp.map((p) => p.y);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys);
+  return { x0, y0, w: Math.max(...xs) - x0, h: Math.max(...ys) - y0 };
+}
+
+function wrap(pp, draw) {
+  const pad = 4;
+  const bb = bbox(pp);
+  const w = Math.max(bb.w + 2 * pad, 10), hh = Math.max(bb.h + 2 * pad, 10);
+  const ox = (w - bb.w) / 2 - bb.x0, oy = (hh - bb.h) / 2 - bb.y0;
+  const tr = (p) => G.V(p.x + ox, p.y + oy);
+  return `<svg class="glyph" width="${fmt(w)}" height="${fmt(hh)}" viewBox="0 0 ${fmt(w)} ${fmt(hh)}">${draw(tr)}</svg>`;
+}
+
+function rightGlyph(n) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = 4 + i * 26;
+    s += `<path d="M${x} 4 L${x} 24 L${x + 20} 24" fill="none" stroke="${COLORS.k}" stroke-width="1.8"/>` +
+      `<path d="M${x} 24 L${x} 13 A11 11 0 0 1 ${x + 11} 24 Z" fill="${COLORS.k}" opacity=".85"/>`;
+  }
+  return `<svg class="glyph glyph-right" width="${n * 26 + 4}" height="28" viewBox="0 0 ${n * 26 + 4} 28">${s}</svg>`;
+}

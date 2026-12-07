@@ -1,0 +1,278 @@
+// Le déroulé d'une démonstration, étape par étape, en pictogrammes.
+import * as G from './geom.js';
+import { Scene, makeQuery } from './scene.js';
+import { drawFigure, glyph } from './render.js';
+import { REASONS, reasonPool } from './data/reasons.js';
+
+const shuffle = (a) => {
+  const b = a.slice();
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+};
+
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+/** Découpe un texte « [id] = [?id:x,y] » en jetons. */
+export function parseTokens(str = '') {
+  const out = [];
+  const re = /\[([^\]]+)\]/g;
+  let last = 0, m;
+  while ((m = re.exec(str))) {
+    if (m.index > last) out.push({ text: str.slice(last, m.index) });
+    const body = m[1];
+    if (body[0] === '?') {
+      const [ans, alts] = body.slice(1).split(':');
+      out.push({ blank: ans, alts: alts ? alts.split(',') : [] });
+    } else out.push({ el: body });
+    last = re.lastIndex;
+  }
+  if (last < str.length) out.push({ text: str.slice(last) });
+  return out;
+}
+
+export function tokenIds(str) {
+  return parseTokens(str).flatMap((t) => (t.el ? [t.el] : t.blank ? [t.blank, ...t.alts] : []))
+    .filter((id) => id !== 'R' && id !== '2R');
+}
+
+/** Construit la scène (points et droites visibles) d'une étape de construction. */
+export function sceneFromFigure(fig, pts, visible) {
+  const S = new Scene();
+  const ensure = (k) => {
+    if (!S.get('p' + k)) S.add({ id: 'p' + k, type: 'point', name: k, given: true, def: { k: 'fixed', x: pts[k].x, y: pts[k].y } });
+    return 'p' + k;
+  };
+  for (const id of visible) {
+    const e = fig.elems[id];
+    if (!e || e.parts) continue;
+    if (e.t === 'seg') {
+      const p = ensure(e.p[0]), q = ensure(e.p[1]);
+      S.add({ id: 'f' + id, type: 'line', given: true, color: e.c, def: { p, q, ext: [false, false] } });
+    } else if (e.t === 'circ') {
+      const c = ensure(e.p[0]), p = ensure(e.p[1]);
+      S.add({ id: 'f' + id, type: 'circle', given: true, color: e.c, def: { k: 'cp', c, p } });
+    }
+  }
+  return S;
+}
+
+/** Les éléments demandés sont-ils présents dans la construction ? */
+export function buildDone(fig, pts, scene, need) {
+  const Q = makeQuery(scene, scene.evaluate());
+  return need.every((id) => {
+    const e = fig.elems[id];
+    const P = e.p.map((k) => pts[k]);
+    if (e.t === 'seg') return Q.covers(P[0], P[1]);
+    if (e.t === 'circ') return Q.circles.some((c) => Q.near(c.c, P[0]) && Q.eq(c.r, G.dist(P[0], P[1])));
+    return true;
+  });
+}
+
+export class ProofPlayer {
+  /**
+   * ui : { board, panel (élément), toolbar (fonction), level, labels() }
+   * cb : { onDone(mistakes) }
+   */
+  constructor(ui, fig, pts, cb) {
+    this.ui = ui;
+    this.board = ui.board;
+    this.fig = fig;
+    this.pts = pts;
+    this.cb = cb;
+    this.visible = new Set(fig.init);
+    this.fresh = new Set();
+    this.hl = new Set();
+    this.idx = 0;
+    this.done = [];
+    this.mistakes = 0;
+    this.pool = reasonPool(ui.level.n);
+    this.panel = ui.panel;
+    this.panel.innerHTML = '<ol class="steps"></ol><div class="current"></div>';
+    this.stepsEl = this.panel.querySelector('.steps');
+    this.curEl = this.panel.querySelector('.current');
+    this.panel.addEventListener('pointerover', (e) => this.hover(e));
+    this.panel.addEventListener('pointerout', (e) => this.hover(e, true));
+    this.startStep();
+  }
+
+  hover(e, out = false) {
+    const g = e.target.closest('[data-el]');
+    if (!g) return;
+    this.hl = out ? new Set() : new Set([g.dataset.el]);
+    this.drawFig();
+  }
+
+  get step() { return this.fig.steps[this.idx]; }
+
+  focusIds() {
+    const st = this.step;
+    if (!st) return this.finalFocus || new Set();
+    return new Set([...tokenIds(st.say), ...tokenIds(st.s)].filter((id) => this.fig.elems[id]?.t !== 'seg'));
+  }
+
+  drawFig() {
+    drawFigure(this.board.figLayer, this.fig, this.pts, {
+      visible: this.visible, focus: this.focusIds(), hl: this.hl, labels: this.ui.labels(), fresh: this.fresh,
+    });
+  }
+
+  reveal(ids = []) {
+    this.fresh = new Set(ids);
+    ids.forEach((id) => this.visible.add(id));
+  }
+
+  startStep() {
+    const st = this.step;
+    if (!st) return this.finish();
+    this.reveal(st.show);
+    this.phase = st.build ? 'build' : 'blank';
+    this.tokens = parseTokens(st.s);
+    this.blank = this.tokens.find((t) => t.blank);
+    this.blankChoices = this.blank ? shuffle([this.blank.blank, ...this.blank.alts]) : null;
+    this.filled = false;
+    if (!this.blank && this.phase === 'blank') this.phase = st.why ? 'why' : 'next';
+    if (st.why) {
+      const others = shuffle(this.pool.filter((k) => k !== st.why));
+      const props = others.filter((k) => REASONS[k].family === 'prop').slice(0, 2);
+      const rest = others.filter((k) => REASONS[k].family !== 'prop').slice(0, 3 - props.length);
+      this.whyChoices = shuffle([st.why, ...props, ...rest]);
+    }
+    if (this.phase === 'build') this.startBuild();
+    else { this.board.setScene(null); this.ui.toolbar(null); }
+    this.drawFig();
+    this.renderCurrent();
+    if (st.anim) this.animate(st.anim);
+  }
+
+  startBuild() {
+    const st = this.step;
+    const scene = sceneFromFigure(this.fig, this.pts, this.visible);
+    this.board.setScene(scene, { tools: st.build.tools, givenLines: 'ext' });
+    this.board.labels = this.ui.labels();
+    this.board.render();
+    this.board.on('change', () => {
+      if (this.phase !== 'build') return;
+      if (buildDone(this.fig, this.pts, this.board.scene, st.build.need)) {
+        this.board.setScene(null);
+        this.ui.toolbar(null);
+        this.reveal(st.build.need);
+        this.phase = this.blank ? 'blank' : st.why ? 'why' : 'next';
+        if (this.phase === 'next') return this.complete();
+        this.drawFig();
+        this.renderCurrent();
+      }
+    });
+    this.ui.toolbar(st.build.tools);
+  }
+
+  // ---------------------------------------------------------- panneau --
+  html(tokens, { blankFill = false } = {}) {
+    return tokens.map((t) => {
+      if (t.text) return `<span class="tx">${esc(t.text)}</span>`;
+      if (t.el) return `<span class="g" data-el="${t.el}">${glyph(this.fig, this.pts, t.el)}</span>`;
+      if (blankFill) return `<span class="g" data-el="${t.blank}">${glyph(this.fig, this.pts, t.blank)}</span>`;
+      return '<span class="blank">?</span>';
+    }).join('');
+  }
+
+  renderCurrent() {
+    const st = this.step;
+    const c = this.curEl;
+    let h = '';
+    if (st.say) h += `<p class="say">${this.html(parseTokens(st.say))}</p>`;
+    if (st.s) h += `<p class="stmt">${this.html(this.tokens, { blankFill: this.filled })}</p>`;
+    if (this.phase === 'build') {
+      h += '<p class="ask">Construis-le sur la figure avec les outils ci-dessus.</p>';
+    } else if (this.phase === 'blank') {
+      h += '<p class="ask">Que faut-il mettre à la place du « ? » ? Choisis sur la figure :</p><div class="choices">' +
+        this.blankChoices.map((id) => `<button class="choice g" data-el="${id}" data-pick="${id}">${glyph(this.fig, this.pts, id)}</button>`).join('') +
+        '</div>';
+    } else if (this.phase === 'why') {
+      h += '<p class="ask">Pourquoi ?</p><div class="reasons">' +
+        this.whyChoices.map((k) => `<button class="reason fam-${REASONS[k].family}" data-why="${k}"><b>${REASONS[k].label}</b><span>${esc(REASONS[k].text)}</span></button>`).join('') +
+        '</div>';
+    } else {
+      h += '<div class="choices"><button class="btn next">Continuer</button></div>';
+    }
+    c.innerHTML = h;
+    c.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => this.pickBlank(b)));
+    c.querySelectorAll('[data-why]').forEach((b) => b.addEventListener('click', () => this.pickWhy(b)));
+    c.querySelector('.next')?.addEventListener('click', () => this.complete());
+    c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  wrong(btn) {
+    this.mistakes++;
+    btn.classList.remove('shake');
+    void btn.offsetWidth;
+    btn.classList.add('shake', 'wrong');
+  }
+
+  pickBlank(btn) {
+    if (btn.dataset.pick !== this.blank.blank) return this.wrong(btn);
+    this.filled = true;
+    this.phase = this.step.why ? 'why' : 'next';
+    if (this.phase === 'next') return this.complete();
+    this.renderCurrent();
+  }
+
+  pickWhy(btn) {
+    if (btn.dataset.why !== this.step.why) return this.wrong(btn);
+    this.complete();
+  }
+
+  complete() {
+    const st = this.step;
+    this.reveal(st.add);
+    const li = document.createElement('li');
+    let h = '';
+    if (st.say) h += `<span class="say">${this.html(parseTokens(st.say))}</span> `;
+    if (st.s) h += `<span class="stmt">${this.html(this.tokens, { blankFill: true })}</span>`;
+    if (st.why) h += ` <span class="why" title="${esc(REASONS[st.why].text)}">${REASONS[st.why].label}</span>`;
+    li.innerHTML = h;
+    this.stepsEl.appendChild(li);
+    this.idx++;
+    this.startStep();
+  }
+
+  finish() {
+    const last = this.fig.steps[this.fig.steps.length - 1];
+    this.finalFocus = new Set([...tokenIds(last.say), ...tokenIds(last.s)].filter((id) => this.fig.elems[id]?.t !== 'seg'));
+    this.board.setScene(null);
+    this.hl = new Set();
+    this.fresh = new Set();
+    this.drawFig();
+    this.curEl.innerHTML = '';
+    this.cb.onDone(this.mistakes);
+  }
+
+  // ------------------------------------------------ superposition (I.4) --
+  animate(anim) {
+    const [[a, d], [b, e]] = anim.map;
+    const A = this.pts[a], D = this.pts[d], B = this.pts[b], E = this.pts[e];
+    const th0 = Math.atan2(B.y - A.y, B.x - A.x), th1 = Math.atan2(E.y - D.y, E.x - D.x);
+    let dth = th1 - th0;
+    while (dth > Math.PI) dth -= 2 * Math.PI;
+    while (dth < -Math.PI) dth += 2 * Math.PI;
+    const sub = { elems: Object.fromEntries(anim.move.map((id) => [id, this.fig.elems[id]])) };
+    const ids = new Set(anim.move);
+    const t0 = performance.now(), dur = 1800;
+    const layer = this.board.animLayer;
+    layer.classList.add('ghost-anim');
+    const frame = (now) => {
+      const u0 = Math.min(1, (now - t0) / dur);
+      const u = u0 < 0.5 ? 2 * u0 * u0 : 1 - Math.pow(-2 * u0 + 2, 2) / 2;
+      const moved = {};
+      for (const [k, p] of Object.entries(this.pts)) {
+        moved[k] = G.add(G.lerp(A, D, u), G.rotate(G.sub(p, A), u * dth));
+      }
+      drawFigure(layer, sub, moved, { visible: ids, focus: ids, hl: new Set(), labels: false });
+      if (u0 < 1) requestAnimationFrame(frame);
+      else setTimeout(() => { layer.replaceChildren(); layer.classList.remove('ghost-anim'); }, 900);
+    };
+    requestAnimationFrame(frame);
+  }
+}

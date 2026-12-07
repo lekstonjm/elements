@@ -1,0 +1,128 @@
+// Sommaire, progression et navigation.
+import { LEVELS, LEVEL_BY_ID } from './data/levels.js';
+import { ROMAN, PROPS, DEFINITIONS, POSTULATES, NOTIONS, REASONS } from './data/reasons.js';
+import { LevelScreen, starsHTML } from './game.js';
+import { COLORS } from './render.js';
+
+const KEY = 'byrne-elements-v1';
+
+const store = {
+  solved: {}, settings: { labels: false, unlockAll: false },
+  load() {
+    try { Object.assign(this, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { /* rien */ }
+  },
+  save() { localStorage.setItem(KEY, JSON.stringify({ solved: this.solved, settings: this.settings })); },
+  solve(id, stars) {
+    this.solved[id] = Math.max(this.solved[id] || 0, stars);
+    this.save();
+  },
+  playable(level) {
+    if (this.settings.unlockAll) return true;
+    const i = LEVELS.indexOf(level);
+    return i === 0 || !!this.solved[LEVELS[i - 1].id];
+  },
+};
+store.load();
+
+const app = document.getElementById('app');
+
+const EMBLEM = `
+<svg viewBox="0 0 200 200" class="emblem" aria-hidden="true">
+  <circle cx="72" cy="112" r="56" fill="none" stroke="${COLORS.k}" stroke-width="1.5"/>
+  <circle cx="128" cy="112" r="56" fill="none" stroke="${COLORS.k}" stroke-width="1.5"/>
+  <path d="M100 63.5 L72 112 L128 112 Z" fill="${COLORS.y}"/>
+  <line x1="72" y1="112" x2="128" y2="112" stroke="${COLORS.r}" stroke-width="5" stroke-linecap="round"/>
+  <line x1="72" y1="112" x2="100" y2="63.5" stroke="${COLORS.b}" stroke-width="5" stroke-linecap="round"/>
+  <line x1="128" y1="112" x2="100" y2="63.5" stroke="${COLORS.k}" stroke-width="5" stroke-linecap="round"/>
+</svg>`;
+
+function home() {
+  const tiles = [];
+  for (let n = 1; n <= 48; n++) {
+    const level = LEVELS.find((l) => l.n === n);
+    if (level) {
+      const ok = store.playable(level);
+      const st = store.solved[level.id];
+      tiles.push(`
+        <a class="tile ${level.kind} ${ok ? '' : 'locked'} ${st ? 'solved' : ''}" ${ok ? `href="#/p/${level.id}"` : ''}>
+          <span class="num">${ROMAN[n]}</span>
+          <span class="kind">${level.kind === 'problem' ? 'Problème' : 'Théorème'}</span>
+          <span class="txt">${PROPS[n]}</span>
+          ${st ? starsHTML(st) : ok ? '<span class="play">Jouer</span>' : '<span class="lock">Verrouillée</span>'}
+        </a>`);
+    } else {
+      tiles.push(`
+        <button class="tile admitted" data-admit="${n}">
+          <span class="num">${ROMAN[n]}</span>
+          <span class="kind">Admise</span>
+          <span class="txt">${PROPS[n]}</span>
+        </button>`);
+    }
+  }
+  const total = LEVELS.length, done = LEVELS.filter((l) => store.solved[l.id]).length;
+  app.innerHTML = `
+    <div class="home">
+      <header class="title-page">
+        ${EMBLEM}
+        <p class="pre">Les six premiers livres des</p>
+        <h1>Éléments d’Euclide</h1>
+        <p class="sub">où l’on emploie des figures et des couleurs<br>au lieu de lettres, pour la plus grande facilité des apprenants.</p>
+        <p class="after">Livre premier — d’après l’édition d’Oliver Byrne, Londres, 1847</p>
+        <div class="rule"><i style="background:${COLORS.r}"></i><i style="background:${COLORS.y}"></i><i style="background:${COLORS.b}"></i></div>
+        <p class="intro">Construis les figures avec la règle et le compas d’Euclide, puis démontre les théorèmes en assemblant, comme Byrne, des morceaux colorés de la figure. Chaque problème résolu te donne un nouvel instrument ; chaque théorème démontré devient une raison que tu pourras citer. Le chemin mène au théorème de Pythagore (Prop. XLVII).</p>
+        <p class="progress">${done} / ${total} propositions démontrées</p>
+        <div class="actions">
+          <a class="btn primary" href="#/p/${(LEVELS.find((l) => !store.solved[l.id] && store.playable(l)) || LEVELS[0]).id}">${done ? 'Continuer' : 'Commencer'}</a>
+          <button class="btn ref-btn">Définitions, postulats, notions communes</button>
+        </div>
+      </header>
+      <section class="toc">
+        <h2>Table des propositions du Livre I</h2>
+        <p class="legend"><span class="tile-mini problem"></span> problème à construire <span class="tile-mini theorem"></span> théorème à démontrer <span class="tile-mini admitted"></span> proposition admise (citable, non jouée)</p>
+        <div class="tiles">${tiles.join('')}</div>
+        <label class="toggle teacher"><input type="checkbox" class="unlock-all" ${store.settings.unlockAll ? 'checked' : ''}> Mode enseignant : tout débloquer</label>
+      </section>
+    </div>`;
+  app.querySelector('.unlock-all').addEventListener('change', (e) => {
+    store.settings.unlockAll = e.target.checked;
+    store.save();
+    home();
+  });
+  app.querySelectorAll('[data-admit]').forEach((b) => b.addEventListener('click', () => {
+    const n = +b.dataset.admit;
+    modal(`<h2>Proposition ${ROMAN[n]}.</h2><p class="enunc">${PROPS[n]}</p><p class="small">Cette proposition n’est pas jouée ici : elle est admise, et tu peux la citer comme raison (I.${n}) dans les démonstrations qui suivent.</p>`);
+  }));
+  app.querySelector('.ref-btn').addEventListener('click', reference);
+}
+
+function modal(html) {
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.innerHTML = `<div class="modal-box">${html}<button class="btn close">Fermer</button></div>`;
+  m.addEventListener('click', (e) => { if (e.target === m || e.target.classList.contains('close')) m.remove(); });
+  document.body.appendChild(m);
+}
+
+function reference() {
+  const list = (o) => Object.keys(o).map((k) => `<li><b>${REASONS[k].label}</b> ${o[k]}</li>`).join('');
+  modal(`
+    <h2>Définitions</h2><ul class="ref">${list(DEFINITIONS)}</ul>
+    <h2>Postulats</h2><p class="small">Qu’on nous accorde de :</p><ul class="ref">${list(POSTULATES)}</ul>
+    <h2>Notions communes</h2><ul class="ref">${list(NOTIONS)}</ul>`);
+}
+window.addEventListener('show-reference', reference);
+
+function route() {
+  document.querySelectorAll('.modal').forEach((m) => m.remove());
+  const m = location.hash.match(/^#\/p\/(I\.\d+)$/);
+  const level = m && LEVEL_BY_ID[m[1]];
+  if (level && store.playable(level)) {
+    new LevelScreen(app, level, store);
+  } else {
+    home();
+  }
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', route);
+route();
