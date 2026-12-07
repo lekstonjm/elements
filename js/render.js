@@ -218,3 +218,42 @@ function rightGlyph(n) {
   }
   return `<svg class="glyph glyph-right" width="${n * 26 + 4}" height="28" viewBox="0 0 ${n * 26 + 4} 28">${s}</svg>`;
 }
+
+// ------------------------------------------------- désigner sur la figure --
+
+const polyArea = (P) => Math.abs(P.reduce((s, p, i) => s + G.cross(p, P[(i + 1) % P.length]), 0)) / 2;
+
+function inPoly(p, P) {
+  let inside = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    if ((P[i].y > p.y) !== (P[j].y > p.y) &&
+        p.x < ((P[j].x - P[i].x) * (p.y - P[i].y)) / (P[j].y - P[i].y) + P[i].x) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * Éléments d'un type donné sous la position, du plus petit au plus grand.
+ * tol : tolérance en unités de la figure.
+ */
+export function elementsAt(fig, pts, pos, type, visible, tol) {
+  const out = [];
+  for (const [id, e] of Object.entries(fig.elems)) {
+    if (e.t !== type) continue;
+    const P = e.p.map((k) => pts[k]);
+    if (type === 'seg') {
+      if (!leaves(fig, id).every((x) => visible.has(x))) continue;
+      const d = G.distToLine({ a: P[0], b: P[1], t0: 0, t1: 1 }, pos).d;
+      if (d < tol) out.push({ id, size: G.dist(P[0], P[1]) });
+    } else if (type === 'ang') {
+      const [a, v, c] = P;
+      const r = G.dist(pos, v);
+      if (r < 2 || r > Math.max(tol * 6, (e.r || 30) * 2.4)) continue;
+      const th = G.angleAt(a, v, c);
+      if (Math.abs(G.angleAt(a, v, pos) + G.angleAt(pos, v, c) - th) < 1e-6) out.push({ id, size: th });
+    } else if (type === 'poly') {
+      if (inPoly(pos, P)) out.push({ id, size: polyArea(P) });
+    }
+  }
+  return out.sort((x, y) => x.size - y.size).map((x) => x.id);
+}

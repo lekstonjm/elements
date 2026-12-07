@@ -1,7 +1,7 @@
 // Le déroulé d'une démonstration, étape par étape, en pictogrammes.
 import * as G from './geom.js';
 import { Scene, makeQuery } from './scene.js';
-import { drawFigure, glyph } from './render.js';
+import { drawFigure, glyph, elementsAt } from './render.js';
 import { REASONS, reasonPool } from './data/reasons.js';
 
 const shuffle = (a) => {
@@ -94,6 +94,8 @@ export class ProofPlayer {
     this.stepsEl = this.panel.querySelector('.steps');
     this.curEl = this.panel.querySelector('.current');
     this.fit();
+    this.board.on('figTap', (p) => this.figTap(p));
+    this.board.on('figHover', (p) => this.figHover(p));
     this.panel.addEventListener('pointerover', (e) => this.hover(e));
     this.panel.addEventListener('pointerout', (e) => this.hover(e, true));
     this.startStep();
@@ -119,10 +121,63 @@ export class ProofPlayer {
 
   get step() { return this.fig.steps[this.idx]; }
 
+  /** Mode difficile : le morceau manquant se désigne sur la figure. */
+  get hardBlank() { return this.ui.hard() && this.phase === 'blank'; }
+
   focusIds() {
     const st = this.step;
     if (!st) return this.finalFocus || new Set();
-    return new Set([...tokenIds(st.say), ...tokenIds(st.s)].filter((id) => this.fig.elems[id]?.t !== 'seg'));
+    let ids = [...tokenIds(st.say), ...tokenIds(st.s)];
+    if (this.hardBlank) {
+      const hide = new Set([this.blank.blank, ...this.blank.alts]);
+      ids = ids.filter((id) => !hide.has(id) || parseTokens(st.s).some((t) => t.el === id));
+    }
+    return new Set(ids.filter((id) => this.fig.elems[id]?.t !== 'seg'));
+  }
+
+  candidates(p) {
+    const type = this.fig.elems[this.blank.blank].t;
+    const tol = this.board.tol(16);
+    return elementsAt(this.fig, this.pts, p, type, this.visible, tol);
+  }
+
+  figTap(p) {
+    if (!this.hardBlank) return;
+    const c = this.candidates(p);
+    if (!c.length) { this.sel = null; }
+    else {
+      const i = c.indexOf(this.sel);
+      this.sel = c[(i + 1) % c.length];
+      this.selCount = c.length;
+    }
+    this.hl = this.sel ? new Set([this.sel]) : new Set();
+    this.drawFig();
+    this.renderCurrent();
+  }
+
+  figHover(p) {
+    if (!this.hardBlank) return;
+    const c = this.candidates(p);
+    const h = c.includes(this.sel) ? this.sel : c[0];
+    const ids = new Set([h, this.sel].filter(Boolean));
+    if ([...ids].join() === [...this.hl].join()) return;
+    this.hl = ids;
+    this.drawFig();
+  }
+
+  validateSel(btn) {
+    if (this.sel !== this.blank.blank) {
+      this.wrong(btn);
+      this.curEl.querySelector('.blank-sel')?.classList.add('wrong-sel');
+      return;
+    }
+    this.sel = null;
+    this.hl = new Set();
+    this.filled = true;
+    this.phase = this.step.why ? 'why' : 'next';
+    if (this.phase === 'next') return this.complete();
+    this.drawFig();
+    this.renderCurrent();
   }
 
   drawFig() {
@@ -145,6 +200,7 @@ export class ProofPlayer {
     this.blank = this.tokens.find((t) => t.blank);
     this.blankChoices = this.blank ? shuffle([this.blank.blank, ...this.blank.alts]) : null;
     this.filled = false;
+    this.sel = null;
     if (!this.blank && this.phase === 'blank') this.phase = st.why ? 'why' : 'next';
     if (st.why) {
       const others = shuffle(this.pool.filter((k) => k !== st.why));
@@ -186,6 +242,7 @@ export class ProofPlayer {
       if (t.text) return `<span class="tx">${esc(t.text)}</span>`;
       if (t.el) return `<span class="g" data-el="${t.el}">${glyph(this.fig, this.pts, t.el)}</span>`;
       if (blankFill) return `<span class="g" data-el="${t.blank}">${glyph(this.fig, this.pts, t.blank)}</span>`;
+      if (this.hardBlank && this.sel) return `<span class="g blank-sel" data-el="${this.sel}">${glyph(this.fig, this.pts, this.sel)}</span>`;
       return '<span class="blank">?</span>';
     }).join('');
   }
@@ -198,6 +255,11 @@ export class ProofPlayer {
     if (st.s) h += `<p class="stmt">${this.html(this.tokens, { blankFill: this.filled })}</p>`;
     if (this.phase === 'build') {
       h += '<p class="ask">À toi de construire : utilise les outils au-dessus de la figure.</p>';
+    } else if (this.hardBlank) {
+      const kind = { seg: 'la droite', ang: 'l’angle', poly: 'la figure' }[this.fig.elems[this.blank.blank].t];
+      h += `<p class="ask"><span class="num">1</span> Complète : touche sur la figure ${kind} qui remplace le « ? ».</p>` +
+        `<p class="small">${this.sel ? (this.selCount > 1 ? 'Plusieurs morceaux se superposent ici : touche encore au même endroit pour passer au suivant.' : 'Vérifie le morceau choisi, puis valide.') : 'Rien n’est choisi pour l’instant.'}</p>` +
+        `<div class="choices"><button class="btn primary validate" ${this.sel ? '' : 'disabled'}>Valider</button></div>`;
     } else if (this.phase === 'blank') {
       h += '<p class="ask"><span class="num">1</span> Complète : quel morceau de la figure remplace le « ? » ?</p><div class="choices">' +
         this.blankChoices.map((id) => `<button class="choice g" data-el="${id}" data-pick="${id}">${glyph(this.fig, this.pts, id)}</button>`).join('') +
@@ -213,6 +275,7 @@ export class ProofPlayer {
     c.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => this.pickBlank(b)));
     c.querySelectorAll('[data-why]').forEach((b) => b.addEventListener('click', () => this.pickWhy(b)));
     c.querySelector('.next')?.addEventListener('click', () => this.complete());
+    c.querySelector('.validate')?.addEventListener('click', (e) => this.validateSel(e.currentTarget));
     c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 

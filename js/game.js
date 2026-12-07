@@ -31,6 +31,7 @@ export class LevelScreen {
           <h1>Proposition ${ROMAN[level.n]}. <em>${kind}.</em></h1>
           <div class="opts">
             <label class="toggle"><input type="checkbox" class="lbl-toggle" ${this.labels ? 'checked' : ''}> Lettres</label>
+            ${level.kind === 'theorem' || level.proof ? `<label class="toggle hard-toggle" title="Désigner soi-même les morceaux sur la figure, sans liste de choix"><input type="checkbox" class="hard-box" ${store.settings.hard ? 'checked' : ''}> Difficile</label>` : ''}
             <button class="btn small ref-btn">Référence</button>
           </div>
         </header>
@@ -67,6 +68,11 @@ export class LevelScreen {
       this.board.labels = this.labels;
       this.board.render();
       this.proof?.drawFig();
+    });
+    root.querySelector('.hard-box')?.addEventListener('change', (e) => {
+      store.settings.hard = e.target.checked;
+      store.save();
+      if (this.proof && this.proof.phase === 'blank') { this.proof.sel = null; this.proof.hl = new Set(); this.proof.drawFig(); this.proof.renderCurrent(); }
     });
     root.querySelector('.ref-btn').addEventListener('click', () => window.dispatchEvent(new CustomEvent('show-reference')));
     if (level.kind === 'problem') this.startConstruction();
@@ -204,6 +210,7 @@ export class LevelScreen {
       <p>À chaque étape :</p>
       <ol><li><b>Complète</b> l’égalité : choisis le morceau qui remplace le « ? ».</li>
       <li><b>Justifie</b>-la : choisis la raison qui la rend vraie, une définition, un postulat, une notion commune ou une proposition déjà démontrée.</li></ol>
+      <p>En mode <b>Difficile</b> (case en haut), il n’y a plus de liste : on touche soi-même le morceau sur la figure, puis on valide.</p>
       <p>Certaines étapes demandent plutôt de <b>construire</b> sur la figure. Chaque erreur coûte une étoile ; la démonstration avance quand la réponse est juste.</p>`;
     help.addEventListener('toggle', () => {
       if (!help.open) { this.store.settings.proofHelpSeen = true; this.store.save(); }
@@ -213,9 +220,11 @@ export class LevelScreen {
     this.proof = new ProofPlayer({
       board: this.board, panel, level: this.level,
       labels: () => this.labels,
+      hard: () => !!this.store.settings.hard,
       toolbar: (tools) => this.toolbar(tools),
     }, fig, pts, {
       onDone: (mistakes) => {
+        this.hardDone = !!this.store.settings.hard;
         const s = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
         this.finish(this.buildStars ? Math.min(s, this.buildStars) : s, mistakes);
       },
@@ -223,7 +232,7 @@ export class LevelScreen {
   }
 
   finish(stars, mistakes = null) {
-    this.store.solve(this.level.id, stars);
+    this.store.solve(this.level.id, stars, this.hardDone);
     const i = LEVELS.indexOf(this.level);
     const next = LEVELS[i + 1];
     const qed = this.level.kind === 'problem' ? 'Ce qu’il fallait faire.' : 'Ce qu’il fallait démontrer.';
@@ -232,6 +241,7 @@ export class LevelScreen {
     box.innerHTML = `
       <p class="qed-text">${qed}</p>
       ${starsHTML(stars)}
+      ${this.hardDone ? '<p class="hard-badge">Démontrée en mode difficile</p>' : ''}
       ${mistakes !== null ? `<p class="small">${mistakes === 0 ? 'Sans une seule erreur.' : mistakes + ' erreur' + (mistakes > 1 ? 's' : '') + '.'}</p>` : ''}
       <div class="actions">
         <a class="btn" href="#/">Sommaire</a>

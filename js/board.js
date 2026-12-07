@@ -160,7 +160,8 @@ export class Board {
       this.setView({ ...d.view, x: d.view.x - (e.clientX - d.x) / d.scale, y: d.view.y - (e.clientY - d.y) / d.scale });
       return;
     }
-    if (!this.scene || !this.tool) return;
+    if (!this.scene) { if (e.pointerType === 'mouse') this.emit('figHover', this.pos(e)); return; }
+    if (!this.tool) return;
     this.hover = this.snap(this.pos(e));
     this.renderPreview();
   }
@@ -169,7 +170,9 @@ export class Board {
     const d = this.down;
     this.down = null;
     this.svg.classList.remove('panning');
-    if (!this.scene || !this.tool || !d || d.pan) return;
+    if (!d || d.pan) return;
+    if (!this.scene) { this.emit('figTap', this.pos(e)); return; }
+    if (!this.tool) return;
     const pos = this.pos(e);
     const kind = this.kind();
     const vals = this.scene.evaluate();

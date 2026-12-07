@@ -12,10 +12,12 @@ const store = {
     try { Object.assign(this, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { /* rien */ }
   },
   save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ solved: this.solved, settings: this.settings })); } catch { /* stockage indisponible */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ solved: this.solved, hard: this.hard, settings: this.settings })); } catch { /* stockage indisponible */ }
   },
-  solve(id, stars) {
+  hard: {},
+  solve(id, stars, hard = false) {
     this.solved[id] = Math.max(this.solved[id] || 0, stars);
+    if (hard) this.hard[id] = true;
     this.save();
   },
   playable(level) {
@@ -50,6 +52,7 @@ function home() {
           <span class="num">${ROMAN[n]}</span>
           <span class="kind">${level.kind === 'problem' ? 'Problème' : 'Théorème'}</span>
           <span class="txt">${PROPS[n]}</span>
+          ${store.hard[level.id] ? '<span class="hard-mark" title="Démontrée en mode difficile">difficile ✓</span>' : ''}
           ${st ? starsHTML(st) : ok ? '<span class="play">Jouer</span>' : '<span class="lock">Verrouillée</span>'}
         </a>`);
     } else {

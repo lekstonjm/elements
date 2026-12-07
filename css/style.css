@@ -259,8 +259,15 @@ line.hl { stroke-width: 8; }
   .proof .steps .stmt .glyph { max-height: 36px; }
   .proof .current .say, .proof .stmt { line-height: 1.9; }
   .topbar h1 { font-size: 1.1rem; }
-  .topbar .opts .toggle { display: none; }
+  .topbar .opts .toggle:not(.hard-toggle) { display: none; }
   .tool span { display: none; }
   .tool { min-width: 40px; }
   .reasons { grid-template-columns: 1fr; }
 }
+
+/* ----------------------------------------------------- mode difficile -- */
+.blank-sel { outline: 2px dashed var(--red); outline-offset: 3px; }
+.blank-sel.wrong-sel { animation: shake .35s; }
+.hard-mark { font-family: var(--caps); font-size: .75rem; color: var(--blue); }
+.hard-badge { font-family: var(--caps); color: var(--blue); margin: .2em 0; }
+.hard-toggle input { accent-color: var(--blue); }
