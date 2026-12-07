@@ -93,9 +93,21 @@ export class ProofPlayer {
     this.panel.innerHTML = '<ol class="steps"></ol><div class="current"></div>';
     this.stepsEl = this.panel.querySelector('.steps');
     this.curEl = this.panel.querySelector('.current');
+    this.fit();
     this.panel.addEventListener('pointerover', (e) => this.hover(e));
     this.panel.addEventListener('pointerout', (e) => this.hover(e, true));
     this.startStep();
+  }
+
+  /** Cadre la vue sur la figure complète (utile sur téléphone). */
+  fit() {
+    const ps = Object.values(this.pts);
+    const xs = ps.map((p) => p.x), ys = ps.map((p) => p.y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    let w = (x1 - x0) * 1.2 + 60, h = (y1 - y0) * 1.2 + 60;
+    const r = 900 / 640;
+    if (w / h < r) w = h * r; else h = w / r;
+    this.board.setHome({ x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h });
   }
 
   hover(e, out = false) {
@@ -185,13 +197,13 @@ export class ProofPlayer {
     if (st.say) h += `<p class="say">${this.html(parseTokens(st.say))}</p>`;
     if (st.s) h += `<p class="stmt">${this.html(this.tokens, { blankFill: this.filled })}</p>`;
     if (this.phase === 'build') {
-      h += '<p class="ask">Construis-le sur la figure avec les outils ci-dessus.</p>';
+      h += '<p class="ask">À toi de construire : utilise les outils au-dessus de la figure.</p>';
     } else if (this.phase === 'blank') {
-      h += '<p class="ask">Que faut-il mettre à la place du « ? » ? Choisis sur la figure :</p><div class="choices">' +
+      h += '<p class="ask"><span class="num">1</span> Complète : quel morceau de la figure remplace le « ? » ?</p><div class="choices">' +
         this.blankChoices.map((id) => `<button class="choice g" data-el="${id}" data-pick="${id}">${glyph(this.fig, this.pts, id)}</button>`).join('') +
         '</div>';
     } else if (this.phase === 'why') {
-      h += '<p class="ask">Pourquoi ?</p><div class="reasons">' +
+      h += `<p class="ask"><span class="num">${this.blank ? 2 : 1}</span> Justifie : pourquoi est-ce vrai ?</p><div class="reasons">` +
         this.whyChoices.map((k) => `<button class="reason fam-${REASONS[k].family}" data-why="${k}"><b>${REASONS[k].label}</b><span>${esc(REASONS[k].text)}</span></button>`).join('') +
         '</div>';
     } else {

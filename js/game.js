@@ -39,6 +39,7 @@ export class LevelScreen {
             <div class="toolbar"></div>
             <div class="board-wrap"></div>
             <div class="prompt"></div>
+            <div class="grip" title="Glisse pour agrandir ou réduire la figure"><span></span></div>
           </section>
           <aside class="page">
             <p class="enunc">${enunciationHTML(level.n)}</p>
@@ -53,6 +54,12 @@ export class LevelScreen {
     this.promptEl = root.querySelector('.prompt');
     this.work = root.querySelector('.work');
     this.board.on('prompt', (t) => { this.promptEl.textContent = t; });
+    this.levelEl = root.querySelector('.level');
+    this.board.on('scene', (active) => {
+      this.levelEl.classList.toggle('reading', !active && this.inProof);
+      this.levelEl.style.removeProperty('--board-h');
+    });
+    this.initGrip(root.querySelector('.grip'));
     root.querySelector('.lbl-toggle').addEventListener('change', (e) => {
       this.labels = e.target.checked;
       store.settings.labels = this.labels;
@@ -64,6 +71,31 @@ export class LevelScreen {
     root.querySelector('.ref-btn').addEventListener('click', () => window.dispatchEvent(new CustomEvent('show-reference')));
     if (level.kind === 'problem') this.startConstruction();
     else this.startProof(level.fig, level.fig.pts);
+  }
+
+  /** Poignée (téléphone) : glisser pour redimensionner, toucher pour réduire/agrandir. */
+  initGrip(grip) {
+    const wrap = this.root.querySelector('.board-wrap');
+    let start = null;
+    grip.addEventListener('pointerdown', (e) => {
+      start = { y: e.clientY, h: wrap.getBoundingClientRect().height, moved: false };
+      grip.setPointerCapture(e.pointerId);
+    });
+    grip.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const dy = e.clientY - start.y;
+      if (Math.abs(dy) > 4) start.moved = true;
+      if (!start.moved) return;
+      const h = Math.min(Math.max(start.h + dy, 90), window.innerHeight * 0.8);
+      this.levelEl.style.setProperty('--board-h', h + 'px');
+    });
+    grip.addEventListener('pointerup', () => {
+      if (start && !start.moved) {
+        const small = wrap.getBoundingClientRect().height < window.innerHeight * 0.2;
+        this.levelEl.style.setProperty('--board-h', small ? '45vh' : '16vh');
+      }
+      start = null;
+    });
   }
 
   // --------------------------------------------------------- outils --
@@ -157,10 +189,26 @@ export class LevelScreen {
 
   // ---------------------------------------------------- démonstration --
   startProof(fig, pts) {
+    this.inProof = true;
+    this.levelEl.classList.add('reading');
     this.toolbar(null);
     const panel = document.createElement('div');
     panel.className = 'proof';
     this.work.innerHTML = '';
+    const help = document.createElement('details');
+    help.className = 'how';
+    help.open = !this.store.settings.proofHelpSeen;
+    help.innerHTML = `<summary>Comment se joue une démonstration ?</summary>
+      <p>Comme chez Byrne, la démonstration s’écrit avec des <b>morceaux de la figure</b> au lieu de lettres : une ligne comme
+      « trait jaune = trait rouge » se lit « ce côté-ci est égal à ce côté-là ». Touche un morceau pour le voir s’allumer sur la figure.</p>
+      <p>À chaque étape :</p>
+      <ol><li><b>Complète</b> l’égalité : choisis le morceau qui remplace le « ? ».</li>
+      <li><b>Justifie</b>-la : choisis la raison qui la rend vraie, une définition, un postulat, une notion commune ou une proposition déjà démontrée.</li></ol>
+      <p>Certaines étapes demandent plutôt de <b>construire</b> sur la figure. Chaque erreur coûte une étoile ; la démonstration avance quand la réponse est juste.</p>`;
+    help.addEventListener('toggle', () => {
+      if (!help.open) { this.store.settings.proofHelpSeen = true; this.store.save(); }
+    });
+    this.work.appendChild(help);
     this.work.appendChild(panel);
     this.proof = new ProofPlayer({
       board: this.board, panel, level: this.level,

@@ -170,6 +170,15 @@ h1, h2 { font-family: var(--caps); font-weight: normal; letter-spacing: .04em; }
 .proof .stmt .tx { font-size: .9em; }
 .proof .current:empty { display: none; }
 .proof .ask { font-family: var(--caps); margin: .8em 0 .4em; color: var(--red); }
+.proof .ask .num {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.45em; height: 1.45em;
+  border-radius: 50%; background: var(--red); color: #fff8ec; font-size: .85em; margin-right: .35em;
+}
+.how { margin: .6em 0 0; border: 1.5px solid var(--blue); background: rgba(255, 253, 247, .7); padding: .4em .8em; font-size: .92em; }
+.how summary { font-family: var(--caps); color: var(--blue); cursor: pointer; }
+.how ol { padding-left: 1.3em; margin: .3em 0; }
+.how p { margin: .5em 0; }
+.grip { display: none; }
 .g { display: inline-block; vertical-align: middle; margin: 0 .15em; border-radius: 3px; transition: background .1s; }
 .g:hover { background: rgba(232, 174, 23, .25); }
 .glyph { display: block; overflow: visible; }
@@ -238,7 +247,17 @@ line.hl { stroke-width: 8; }
   .level { height: auto; min-height: 100vh; }
   .level main { grid-template-columns: 1fr; }
   .plate { border-right: none; border-bottom: 1.5px solid var(--ink); position: sticky; top: 0; z-index: 2; background: var(--paper); }
-  .board-wrap { height: 52vh; flex: none; }
+  .board-wrap { height: var(--board-h, min(calc(100vw * 640 / 900 + 20px), 50vh)); flex: none; transition: height .25s; }
+  .level.reading .board-wrap { height: var(--board-h, min(calc(100vw * 640 / 900), 30vh)); }
+  .level.reading .prompt { display: none; }
+  .grip { display: flex; justify-content: center; align-items: center; height: 22px; cursor: ns-resize; touch-action: none; border-top: 1px solid rgba(0, 0, 0, .12); }
+  .grip span { width: 46px; height: 5px; border-radius: 3px; background: var(--ink-2); opacity: .55; }
+  .page { padding: .8em 1em 3em; }
+  .enunc { font-size: .98rem; }
+  .proof .steps li { line-height: 1.8; font-size: .92em; }
+  .proof .steps .say .glyph { height: 20px; }
+  .proof .steps .stmt .glyph { max-height: 36px; }
+  .proof .current .say, .proof .stmt { line-height: 1.9; }
   .topbar h1 { font-size: 1.1rem; }
   .topbar .opts .toggle { display: none; }
   .tool span { display: none; }

@@ -19,6 +19,7 @@ export class Board {
     this.moves = 0;
     this.listeners = {};
     this.down = null;
+    this.home = { x: 0, y: 0, w: W, h: H };
     this.resetView();
     this.svg.addEventListener('pointermove', (e) => this.onMove(e));
     this.svg.addEventListener('pointerdown', (e) => this.onDown(e));
@@ -34,14 +35,21 @@ export class Board {
   }
 
   // ------------------------------------------------ zoom et déplacement --
-  resetView() { this.setView({ x: 0, y: 0, w: W, h: H }); }
+  resetView() { this.setView({ ...this.home }); }
+
+  /** Vue par défaut (celle du bouton Recentrer). */
+  setHome(v = { x: 0, y: 0, w: W, h: H }) {
+    this.home = v;
+    this.resetView();
+  }
 
   setView(v) {
     this.view = v;
     this.svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
     const m = Math.max(v.w, v.h) * 0.1;
     this.box = { x0: v.x - m, y0: v.y - m, x1: v.x + v.w + m, y1: v.y + v.h + m };
-    if (this.recenter) this.recenter.hidden = v.x === 0 && v.y === 0 && v.w === W;
+    const o = this.home;
+    if (this.recenter) this.recenter.hidden = Math.abs(v.x - o.x) + Math.abs(v.y - o.y) + Math.abs(v.w - o.w) < 1e-6;
     if (this.scene) this.render();
   }
 
@@ -72,6 +80,7 @@ export class Board {
     this.moves = 0;
     this.svg.classList.toggle('active', !!scene);
     this.render();
+    this.emit('scene', !!scene);
     this.emit('prompt', this.prompt());
   }
 
