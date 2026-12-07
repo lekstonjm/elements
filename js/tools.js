@@ -123,6 +123,39 @@ export const TOOLS = {
       return true;
     },
   },
+  p42: {
+    name: 'Parallélogramme', ref: 'Prop. I.42', unlock: 'I.42',
+    picks: ['pt', 'pt', 'pt', 'pt', 'pt', 'pt'],
+    prompts: ['Triangle : le sommet.', 'Triangle : une extrémité de la base.', 'Triangle : l’autre extrémité de la base.',
+      'Angle donné : un point du premier côté.', 'Angle donné : le sommet.', 'Angle donné : un point du second côté.'],
+    apply(S, vals, [ap, b1, b2, s1, v, s2], pen) {
+      if (new Set([ap, b1, b2]).size < 3 || new Set([s1, v, s2]).size < 3) return false;
+      const args = [ap, b1, b2, s1, v, s2];
+      const P = (at) => S.addPoint({ type: 'point', def: { k: 'fn', fn: 'p42', args, o: { at } } }, vals);
+      const m = P('M'), f = P('F'), g = P('G');
+      if (!m || !f || !g) return false;
+      S.add(seg(m, b2, pen)); S.add(seg(m, f, pen)); S.add(seg(f, g, pen)); S.add(seg(g, b2, pen));
+      return true;
+    },
+  },
+  app44: {
+    name: 'Application', ref: 'Prop. I.44', unlock: 'I.44',
+    picks: ['pt', 'pt', 'pt', 'pt', 'pt', 'pt', 'pt', 'pt', 'side'],
+    prompts: ['Droite donnée : première extrémité.', 'Droite donnée : seconde extrémité.',
+      'Triangle : premier sommet.', 'Triangle : deuxième sommet.', 'Triangle : troisième sommet.',
+      'Angle donné : un point du premier côté.', 'Angle donné : le sommet.', 'Angle donné : un point du second côté.',
+      'De quel côté ? Clique de ce côté.'],
+    apply(S, vals, [a, b, t1, t2, t3, s1, v, s2, pos], pen) {
+      if (a === b || new Set([t1, t2, t3]).size < 3 || new Set([s1, v, s2]).size < 3) return false;
+      const s = side(vals.get(a), vals.get(b), pos);
+      const args = [a, b, t1, t2, t3, s1, v, s2];
+      const sp = S.addPoint({ type: 'point', def: { k: 'fn', fn: 'app44', args, o: { s, at: 'S' } } }, vals);
+      const rp = S.addPoint({ type: 'point', def: { k: 'fn', fn: 'app44', args, o: { s, at: 'R' } } }, vals);
+      if (!sp || !rp) return false;
+      S.add(seg(a, b, pen)); S.add(seg(b, rp, pen)); S.add(seg(rp, sp, pen)); S.add(seg(sp, a, pen));
+      return true;
+    },
+  },
   square: {
     name: 'Carré', ref: 'Prop. I.46', unlock: 'I.46',
     picks: ['pt', 'pt', 'side'],
@@ -139,7 +172,7 @@ export const TOOLS = {
 };
 
 export const BASE_TOOLS = ['point', 'segment', 'produce', 'circle'];
-export const TOOL_ORDER = ['point', 'segment', 'produce', 'circle', 'eqtri', 'compass', 'bisect', 'mid', 'perp', 'angle', 'parallel', 'square'];
+export const TOOL_ORDER = ['point', 'segment', 'produce', 'circle', 'eqtri', 'compass', 'bisect', 'mid', 'perp', 'angle', 'parallel', 'p42', 'app44', 'square'];
 
 /** Icônes (contenu SVG dans une boîte 24×24). */
 export const ICONS = {
@@ -154,5 +187,7 @@ export const ICONS = {
   perp: '<line x1="3" y1="18" x2="21" y2="18" stroke="currentColor" stroke-width="2.2"/><line x1="12" y1="3" x2="12" y2="18" stroke="currentColor" stroke-width="2"/><path d="M12 14 h4 v4" fill="none" stroke="currentColor" stroke-width="1.4"/>',
   angle: '<path d="M3 19 L21 19 M3 19 L16 6" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M10 19 A7 7 0 0 0 8 14" stroke="currentColor" stroke-width="2" fill="none"/>',
   parallel: '<line x1="3" y1="8" x2="21" y2="8" stroke="currentColor" stroke-width="2.2"/><line x1="3" y1="16" x2="21" y2="16" stroke="currentColor" stroke-width="2.2"/>',
+  p42: '<path d="M7 6 H21 L17 18 H3 Z" fill="none" stroke="currentColor" stroke-width="2.2"/>',
+  app44: '<path d="M3 18 H13" stroke="currentColor" stroke-width="3"/><path d="M3 18 L8 7 H18 L13 18" fill="none" stroke="currentColor" stroke-width="1.8"/>',
   square: '<rect x="5" y="5" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"/>',
 };

@@ -1,7 +1,8 @@
 # Les Éléments d’Euclide — à la manière d’Oliver Byrne
 
 Jeu éducatif pour construire et démontrer les propositions du **Livre I** des
-*Éléments*, jusqu’au **théorème de Pythagore** (I.47). La direction artistique
+*Éléments* : les 48 propositions, du triangle équilatéral (I.1) au **théorème
+de Pythagore** (I.47) et à sa **réciproque** (I.48). La direction artistique
 reprend l’édition d’Oliver Byrne (1847). Les figures sont faites de traits
 épais rouges, jaunes, bleus et noirs, et les démonstrations s’écrivent avec des
 **pictogrammes tirés de la figure** au lieu de lettres.
@@ -29,7 +30,9 @@ demandée avec les seuls instruments d’Euclide.
   *Cercle* (Post. 3). Le compas se referme dès qu’on le lève.
 - Chaque problème résolu ajoute un instrument : triangle équilatéral (I.1),
   compas qui garde son ouverture (I.2), bissectrice (I.9), milieu (I.10),
-  perpendiculaire (I.12), report d’angle (I.23), parallèle (I.31), carré (I.46).
+  perpendiculaire (I.12), report d’angle (I.23), parallèle (I.31),
+  parallélogramme égal à un triangle (I.42), application sur une droite (I.44),
+  carré (I.46).
 - La construction est vérifiée une seconde fois après avoir déplacé un peu les
   données. Une figure tracée « à l’œil » est donc refusée.
 - Coups comptés et comparés à Euclide, indices progressifs, annulation, zoom
@@ -46,10 +49,15 @@ la manière de Byrne.
   (I.5), mener une parallèle (I.32), décrire les trois carrés (I.47)…
 - I.4 se démontre par une **superposition animée**.
 
-Les propositions jouées sont I.1, 2, 3, 4, 5, 9, 10, 11, 12, 13, 15, 22, 23, 29,
-31, 32, 34, 35, 41, 46 et 47. Les autres sont **admises** : elles restent lisibles
-dans le sommaire et peuvent être citées comme raisons. Une démonstration ne peut
-citer que des propositions antérieures, comme chez Euclide.
+- **Mode difficile** (case « Difficile » en haut de l’écran) : plus de liste de
+  choix, il faut désigner le morceau qui manque **directement sur la figure**
+  (un nouveau toucher au même endroit passe au morceau suivant), puis valider.
+- Les raisonnements par l’absurde (I.6, 7, 14, 19, 25, 27, 39, 40…) sont
+  marqués : les étapes faites sous la supposition à réfuter sont bordées de
+  pointillés rouges.
+
+Les 48 propositions sont jouées. Une démonstration ne peut citer que des
+propositions antérieures, comme chez Euclide.
 
 Progression et étoiles sont enregistrées dans le navigateur (`localStorage`). Le
 *mode enseignant* du sommaire débloque tout.
@@ -65,12 +73,12 @@ Progression et étoiles sont enregistrées dans le navigateur (`localStorage`). 
 | `js/render.js` | rendu « Byrne » de la figure et des pictogrammes |
 | `js/proof.js` | déroulé d’une démonstration |
 | `js/game.js`, `js/main.js` | écrans, sommaire, progression |
-| `js/data/levels.js` | **les niveaux** (données) |
+| `js/data/levels.js`, `js/data/levels2.js` | **les niveaux** (données) |
 | `js/data/reasons.js` | définitions, postulats, notions communes, énoncés |
 
 ### Ajouter une proposition
 
-Tout se passe dans `js/data/levels.js`.
+Tout se passe dans `js/data/levels.js` (ou `levels2.js`).
 
 - **Problème** : on donne les données (`given`), le nombre de coups d’Euclide
   (`par`), une fonction `goal(Q)` qui reconnaît la figure attendue, et des indices.
@@ -78,7 +86,8 @@ Tout se passe dans `js/data/levels.js`.
   `A` angle, `T` polygone, `C` cercle ; un élément peut être la somme de
   `parts`) et les étapes. Dans les textes, `[id]` affiche un pictogramme,
   `[?id:leurre1,leurre2]` crée une case à remplir, et `[R]` / `[2R]` affichent
-  un ou deux angles droits.
+  un ou deux angles droits. Une étape `absurd: true` est faite sous une
+  supposition que la démonstration réfute.
 
 ## Tests
 
@@ -92,6 +101,7 @@ Les tests :
   coups d’Euclide ;
 - vérifient qu’une construction approximative est refusée ;
 - recalculent sur la figure **chaque égalité affirmée** dans les démonstrations
-  (longueurs, angles, aires) ;
+  (longueurs, angles, aires), égalités comme inégalités, sauf sous une
+  supposition réfutée ;
 - contrôlent qu’aucun leurre n’est juste par accident ;
 - vérifient que chaque étape de construction peut se faire avec l’outil proposé.

@@ -34,6 +34,7 @@ export const NOTIONS = {
   NC5: 'Le tout est plus grand que la partie.',
   TOUT: 'Le tout est égal à toutes ses parties prises ensemble.',
   DBL: 'Les choses qui sont doubles d’une même chose, ou de choses égales, sont égales entre elles.',
+  MOIT: 'Les choses qui sont moitiés d’une même chose, ou de choses égales, sont égales entre elles.',
 };
 
 export const PROPS = [null,
@@ -92,7 +93,7 @@ export const REASONS = {};
 for (const [k, t] of Object.entries(DEFINITIONS)) REASONS[k] = { label: 'Déf. ' + k.slice(1), text: t, family: 'def' };
 for (const [k, t] of Object.entries(POSTULATES)) REASONS[k] = { label: 'Post. ' + k.slice(1), text: t, family: 'post' };
 for (const [k, t] of Object.entries(NOTIONS)) {
-  const label = k === 'TOUT' ? 'N.C. (le tout)' : k === 'DBL' ? 'N.C. (doubles)' : 'N.C. ' + k.slice(2);
+  const label = { TOUT: 'N.C. (le tout)', DBL: 'N.C. (doubles)', MOIT: 'N.C. (moitiés)' }[k] || 'N.C. ' + k.slice(2);
   REASONS[k] = { label, text: t, family: 'nc' };
 }
 REASONS.HYP = { label: 'Hyp.', text: 'Hypothèse : c’est ce qui est donné, ou ce que l’on suppose.', family: 'hyp' };

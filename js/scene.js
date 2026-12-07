@@ -30,6 +30,26 @@ export const FNS = {
     const n = G.mul(G.rot90(G.sub(b, a)), o.s);
     return o.at === 'b' ? G.add(b, n) : G.add(a, n);
   },
+  /** I.42 : parallélogramme égal au triangle (sommet, base) dans l'angle donné. */
+  p42([ap, b1, b2, s1, v, s2], o) {
+    const th = G.angleAt(s1, v, s2), u = G.norm(G.sub(b2, b1));
+    if (!u || th < 1e-6 || th > Math.PI - 1e-6) return null;
+    const cr = G.cross(u, G.sub(ap, b1)), h = Math.abs(cr);
+    if (h < 1e-6) return null;
+    const m = G.lerp(b1, b2, 0.5);
+    if (o.at === 'M') return m;
+    const f = G.add(m, G.mul(G.rotate(u, Math.sign(cr) * th), h / Math.sin(th)));
+    return o.at === 'F' ? f : G.add(b2, G.sub(f, m));
+  },
+  /** I.44 : parallélogramme appliqué sur ab, égal au triangle, dans l'angle donné. */
+  app44([a, b, t1, t2, t3, s1, v, s2], o) {
+    const th = G.angleAt(s1, v, s2), u = G.norm(G.sub(b, a));
+    if (!u || th < 1e-6 || th > Math.PI - 1e-6) return null;
+    const area = Math.abs(G.cross(G.sub(t2, t1), G.sub(t3, t1))) / 2;
+    const L = area / (G.dist(a, b) * Math.sin(th));
+    const w = G.mul(G.rotate(u, o.s * th), L);
+    return G.add(o.at === 'S' ? a : b, w);
+  },
   angDir([b, a, c, p, q], o) {
     const th = G.angleAt(b, a, c);
     const u = G.norm(G.sub(q, p));
@@ -151,6 +171,30 @@ export function onLine(L, p, tol = TOL) {
   return G.dist(p, G.linePoint(L, t)) < tol && G.inRange(L, t, tol / G.dist(L.a, L.b));
 }
 
+/** La droite pq est-elle entièrement tracée, éventuellement en plusieurs morceaux alignés ? */
+export function coversChain(lines, p, q) {
+  const d = G.sub(q, p), L2 = G.dot(d, d);
+  if (L2 < 1e-9) return false;
+  const iv = [];
+  for (const L of lines) {
+    const u = G.sub(L.b, L.a);
+    const off = (x) => Math.abs(G.cross(u, G.sub(x, L.a))) / G.len(u);
+    if (off(p) > TOL || off(q) > TOL) continue;
+    const al = G.dot(G.sub(L.a, p), d) / L2, be = G.dot(u, d) / L2;
+    const s0 = be > 0 ? al + be * L.t0 : al + be * L.t1, s1 = be > 0 ? al + be * L.t1 : al + be * L.t0;
+    iv.push([s0, s1]);
+  }
+  iv.sort((x, y) => x[0] - y[0]);
+  let reach = 0;
+  const eps = TOL / Math.sqrt(L2);
+  for (const [a, b] of iv) {
+    if (a > reach + eps) break;
+    reach = Math.max(reach, b);
+    if (reach >= 1 - eps) return true;
+  }
+  return false;
+}
+
 /** Objet de requête offert aux fonctions de vérification des objectifs. */
 export function makeQuery(scene, vals) {
   const pts = [], lines = [], circles = [], P = {};
@@ -168,6 +212,7 @@ export function makeQuery(scene, vals) {
     eq: (a, b) => Math.abs(a - b) < 1e-3,
     near: (a, b) => G.dist(a, b) < 1e-3,
     covers: (p, q) => lines.some((L) => onLine(L, p) && onLine(L, q)),
+    coversChain: (p, q) => coversChain(lines, p, q),
     linesThrough: (p) => lines.filter((L) => onLine(L, p)),
     findPoint: (p) => pts.find((q) => G.dist(p, q) < 1e-3),
   };

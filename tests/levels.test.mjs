@@ -137,6 +137,49 @@ const SOLUTIONS = {
     t.use('perp', [{ id: 'gBC', t: 0.5 }, A]);
     t.use('perp', [{ id: t.lastLine(), t: 0.5 }, A]);
   },
+  'I.42'(t) {
+    t.use('mid', [t.id('B'), t.id('C')]); const M = t.lastPoint();
+    t.use('angle', [t.id('E'), t.id('D'), t.id('F'), M, t.id('C'), { x: 300, y: 200 }]); const ray = t.lastLine();
+    t.use('parallel', [{ id: 'gBC', t: 0.5 }, t.id('A')]); const top = t.lastLine();
+    t.use('parallel', [{ id: ray, t: 0.5 }, t.id('C')]); const side = t.lastLine();
+    t.inter(ray, top); t.inter(top, side);
+  },
+  'I.44'(t) {
+    const A = t.id('A'), B = t.id('B');
+    t.use('produce', [{ id: 'gAB', t: 0.9 }]);
+    t.use('mid', [t.id('U'), t.id('V')]); const M = t.lastPoint();
+    t.use('compass', [M, t.id('V'), B]); const c1 = t.lastCircle();
+    const E = t.inter(c1, 'gAB', (ps) => ps.find((p) => p.x > t.at('B').x));
+    t.use('angle', [t.id('E'), t.id('D'), t.id('F'), B, E, { x: 520, y: 150 }]); const ray = t.lastLine();
+    t.use('perp', [{ id: 'gUV', t: 0.5 }, t.id('T')]); const ph = t.lastLine();
+    const H = t.inter(ph, 'gUV');
+    t.use('perp', [{ id: 'gAB', t: 0.5 }, B]); const pb = t.lastLine();
+    t.use('compass', [t.id('T'), H, B]); const c2 = t.lastCircle();
+    const K = t.inter(c2, pb, (ps) => ps.find((p) => p.y < t.at('B').y));
+    t.use('parallel', [{ id: 'gAB', t: 0.5 }, K]); const top = t.lastLine();
+    const F = t.inter(top, ray);
+    t.use('parallel', [{ id: ray, t: 0.5 }, E]); const re = t.lastLine();
+    t.inter(top, re);
+    t.use('parallel', [{ id: ray, t: 0.5 }, A]); const ra = t.lastLine();
+    const Hh = t.inter(top, ra);
+    t.use('segment', [Hh, B]); const diag = t.lastLine();
+    t.use('produce', [{ id: diag, t: 0.9 }]);
+    const Kk = t.inter(diag, re);
+    t.use('parallel', [{ id: 'gAB', t: 0.5 }, Kk]); const bot = t.lastLine();
+    t.inter(bot, ra);
+    t.use('produce', [{ id: ray, t: 0.1 }]);
+    t.inter(bot, ray);
+    void F;
+  },
+  'I.45'(t) {
+    const B = t.id('B'), D = t.id('D');
+    t.use('p42', [t.id('A'), B, D, t.id('F'), t.id('E'), t.id('G')]);
+    const S = t.S, v = S.evaluate();
+    const G1 = [...S.objs].filter((o) => o.type === 'point' && !o.hidden).slice(-1)[0].id;
+    const pb = v.get(B), pd = v.get(D);
+    const beyond = G.add(pd, G.mul(G.norm(G.sub(pd, pb)), 60));
+    t.use('app44', [D, G1, B, t.id('C'), D, t.id('F'), t.id('E'), t.id('G'), beyond]);
+  },
   'I.46'(t) {
     const A = t.id('A'), B = t.id('B');
     t.use('perp', [{ id: 'gAB', t: 0.5 }, A]); const l1 = t.lastLine();
@@ -229,9 +272,10 @@ for (const { level, fig, pts } of figuresOf()) {
   test(`${level.id} : chaque égalité affirmée est vraie sur la figure`, () => {
     for (const [i, st] of fig.steps.entries()) {
       if (!st.s) continue;
+      if (st.absurd) continue; // sous une supposition réfutée : faux par construction
       const toks = parseTokens(st.s);
       const txt = toks.filter((t) => t.text).map((t) => t.text).join('');
-      if (/[^=+×2,\s]/.test(txt)) continue; // énoncé en mots, inégalité, etc.
+      if (/[^=<>+×2,\s]/.test(txt)) continue; // énoncé en mots
       // Découpe en égalités séparées par des virgules.
       const groups = [[]];
       for (const t of toks) {
@@ -239,21 +283,37 @@ for (const { level, fig, pts } of figuresOf()) {
         groups[groups.length - 1].push(t);
       }
       for (const g of groups) {
-        const sides = [[]];
+        const sides = [[]], rel = [], blankSide = [false];
         let coef = 1;
         for (const t of g) {
           if (t.text) {
             for (const ch of t.text) {
-              if (ch === '=') sides.push([]);
+              if ('=<>'.includes(ch)) { sides.push([]); rel.push(ch); blankSide.push(false); }
               if (ch === '2') coef = 2;
             }
             continue;
           }
           const id = t.el || t.blank;
+          if (t.blank) blankSide[sides.length - 1] = true;
           sides[sides.length - 1].push(coef * measure(fig, pts, id));
           coef = 1;
         }
         const vals = sides.map((s) => s.reduce((a, b) => a + b, 0));
+        if (rel[0] === '>' || rel[0] === '<') {
+          const [a, b] = rel[0] === '>' ? vals : [vals[1], vals[0]];
+          assert.ok(a > b + 1e-3 * Math.max(1, b), `${level.id} étape ${i + 1} : ${st.s} → ${vals.map((x) => x.toFixed(4)).join(rel[0])}`);
+          // Les leurres doivent rendre l'inégalité fausse.
+          const bi = sides.findIndex((sd, k) => blankSide[k]);
+          for (const t of g.filter((x) => x.blank)) {
+            for (const alt of t.alts) {
+              const v2 = vals.slice();
+              v2[bi] += measure(fig, pts, alt) - measure(fig, pts, t.blank);
+              const [c, d] = rel[0] === '>' ? v2 : [v2[1], v2[0]];
+              assert.ok(!(c > d + 1e-3 * Math.max(1, d)), `${level.id} étape ${i + 1} : le leurre ${alt} est aussi juste`);
+            }
+          }
+          continue;
+        }
         for (const v of vals) {
           assert.ok(Math.abs(v - vals[0]) < 1e-3 * Math.max(1, vals[0]),
             `${level.id} étape ${i + 1} : ${st.s} → ${vals.map((x) => x.toFixed(4)).join(' ≠ ')}`);

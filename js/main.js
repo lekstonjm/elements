@@ -23,7 +23,8 @@ const store = {
   playable(level) {
     if (this.settings.unlockAll) return true;
     const i = LEVELS.indexOf(level);
-    return i === 0 || !!this.solved[LEVELS[i - 1].id];
+    // Jouable si la précédente est résolue (ou si elle-même ou une suivante l'est déjà).
+    return i === 0 || LEVELS.slice(i - 1).some((l) => this.solved[l.id]);
   },
 };
 store.load();
@@ -74,7 +75,7 @@ function home() {
         <p class="sub">où l’on emploie des figures et des couleurs<br>au lieu de lettres, pour la plus grande facilité des apprenants.</p>
         <p class="after">Livre premier — d’après l’édition d’Oliver Byrne, Londres, 1847</p>
         <div class="rule"><i style="background:${COLORS.r}"></i><i style="background:${COLORS.y}"></i><i style="background:${COLORS.b}"></i></div>
-        <p class="intro">Construis les figures avec la règle et le compas d’Euclide, puis démontre les théorèmes en assemblant, comme Byrne, des morceaux colorés de la figure. Chaque problème résolu te donne un nouvel instrument ; chaque théorème démontré devient une raison que tu pourras citer. Le chemin mène au théorème de Pythagore (Prop. XLVII).</p>
+        <p class="intro">Construis les figures avec la règle et le compas d’Euclide, puis démontre les théorèmes en assemblant, comme Byrne, des morceaux colorés de la figure. Chaque problème résolu te donne un nouvel instrument ; chaque théorème démontré devient une raison que tu pourras citer. Le chemin mène au théorème de Pythagore (Prop. XLVII) et à sa réciproque (Prop. XLVIII).</p>
         <p class="progress">${done} / ${total} propositions démontrées</p>
         <div class="actions">
           <a class="btn primary" href="#/p/${(LEVELS.find((l) => !store.solved[l.id] && store.playable(l)) || LEVELS[0]).id}">${done ? 'Continuer' : 'Commencer'}</a>
@@ -83,7 +84,7 @@ function home() {
       </header>
       <section class="toc">
         <h2>Table des propositions du Livre I</h2>
-        <p class="legend"><span class="tile-mini problem"></span> problème à construire <span class="tile-mini theorem"></span> théorème à démontrer <span class="tile-mini admitted"></span> proposition admise (citable, non jouée)</p>
+        <p class="legend"><span class="tile-mini problem"></span> problème à construire <span class="tile-mini theorem"></span> théorème à démontrer</p>
         <div class="tiles">${tiles.join('')}</div>
         <label class="toggle teacher"><input type="checkbox" class="unlock-all" ${store.settings.unlockAll ? 'checked' : ''}> Mode enseignant : tout débloquer</label>
       </section>

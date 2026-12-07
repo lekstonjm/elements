@@ -271,3 +271,7 @@ line.hl { stroke-width: 8; }
 .hard-mark { font-family: var(--caps); font-size: .75rem; color: var(--blue); }
 .hard-badge { font-family: var(--caps); color: var(--blue); margin: .2em 0; }
 .hard-toggle input { accent-color: var(--blue); }
+
+/* Étapes faites sous une supposition qui sera reconnue absurde. */
+.proof .steps li.absurd, .proof .current.absurd { border-left: 3px dotted var(--red); padding-left: 2.2em; }
+.proof .current.absurd::before { content: 'Supposition (à réfuter)'; display: block; font-family: var(--caps); font-size: .8em; color: var(--red); }

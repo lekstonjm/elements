@@ -272,6 +272,7 @@ export class ProofPlayer {
       h += '<div class="choices"><button class="btn next">Continuer</button></div>';
     }
     c.innerHTML = h;
+    c.classList.toggle('absurd', !!st.absurd);
     c.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => this.pickBlank(b)));
     c.querySelectorAll('[data-why]').forEach((b) => b.addEventListener('click', () => this.pickWhy(b)));
     c.querySelector('.next')?.addEventListener('click', () => this.complete());
@@ -308,6 +309,7 @@ export class ProofPlayer {
     if (st.s) h += `<span class="stmt">${this.html(this.tokens, { blankFill: true })}</span>`;
     if (st.why) h += ` <span class="why" title="${esc(REASONS[st.why].text)}">${REASONS[st.why].label}</span>`;
     li.innerHTML = h;
+    if (st.absurd) li.classList.add('absurd');
     this.stepsEl.appendChild(li);
     this.idx++;
     this.startStep();

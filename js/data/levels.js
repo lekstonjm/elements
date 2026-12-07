@@ -11,6 +11,7 @@
 // Dans les textes : [id] pictogramme, [?id:x,y] case à remplir (réponse id,
 //   leurres x, y), [R] un angle droit, [2R] deux angles droits.
 import * as G from '../geom.js';
+import { MORE_LEVELS } from './levels2.js';
 
 const S = (p, c, o = {}) => ({ t: 'seg', p: [...p], c, ...o });
 const A = (p, c, r = 30, o = {}) => ({ t: 'ang', p: [...p], c, r, ...o });
@@ -392,11 +393,11 @@ export const LEVELS = [
       init: ['AB', 'CD', 'EF'],
       steps: [
         { say: 'Les droites [AB] et [CD] sont parallèles, et [EF] tombe sur elles.' },
-        { say: 'Si [aAGH] n’était pas égal à [aGHD], l’un serait plus grand. Supposons :', s: '[aAGH] > [aGHD]', why: 'HYP' },
-        { say: 'Ajoutons [aBGH] de part et d’autre :', s: '[aAGH] + [aBGH] > [aGHD] + [aBGH]', why: 'NC2' },
+        { absurd: true, say: 'Si [aAGH] n’était pas égal à [aGHD], l’un serait plus grand. Supposons :', s: '[aAGH] > [aGHD]', why: 'HYP' },
+        { absurd: true, say: 'Ajoutons [aBGH] de part et d’autre :', s: '[aAGH] + [aBGH] > [aGHD] + [aBGH]', why: 'NC2' },
         { s: '[aAGH] + [aBGH] = [2R]', why: 'I.13' },
-        { s: '[aBGH] + [aGHD] < [2R]', why: 'NC1' },
-        { say: 'Alors [AB] et [CD], prolongées, se rencontreraient du côté où les angles sont plus petits que deux droits.', why: 'P5' },
+        { absurd: true, s: '[aBGH] + [aGHD] < [2R]', why: 'NC1' },
+        { absurd: true, say: 'Alors [AB] et [CD], prolongées, se rencontreraient du côté où les angles sont plus petits que deux droits.', why: 'P5' },
         { say: 'Or des parallèles ne se rencontrent jamais : la supposition est absurde.', s: '[aAGH] = [?aGHD:aBGH]', why: 'D23' },
         { s: '[aEGB] = [?aAGH:aBGH]', why: 'I.15' },
         { s: '[aEGB] = [aGHD]', why: 'NC1' },
@@ -588,6 +589,9 @@ export const LEVELS = [
     },
   },
 ];
+
+LEVELS.push(...MORE_LEVELS);
+LEVELS.sort((a, b) => a.n - b.n);
 
 export const LEVEL_BY_ID = Object.fromEntries(LEVELS.map((l) => [l.id, l]));
 
