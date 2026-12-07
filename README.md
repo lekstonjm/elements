@@ -16,7 +16,9 @@ npm start          # ou : python3 -m http.server 8000
 ```
 
 Il faut passer par un serveur, car les modules ES ne se chargent pas en `file://`.
-Le jeu peut aussi être publié tel quel sur GitHub Pages.
+
+En ligne : **https://lekstonjm.github.io/elements/** (GitHub Pages, déployé
+automatiquement à chaque push sur `main`).
 
 ## Deux sortes de niveaux
 
