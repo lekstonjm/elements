@@ -210,6 +210,7 @@ export class LevelScreen {
       <p>À chaque étape :</p>
       <ol><li><b>Complète</b> l’égalité : choisis le morceau qui remplace le « ? ».</li>
       <li><b>Justifie</b>-la : choisis la raison qui la rend vraie, une définition, un postulat, une notion commune ou une proposition déjà démontrée.</li></ol>
+      <p class="small"><b>Lire les raisons.</b> <b>I.10</b> : Livre I, proposition 10 (le chiffre romain est le livre) ; <b>Déf. 2</b> : définition 2 du Livre I (<b>Déf. III.11</b> : définition 11 du Livre III) ; <b>Post. 1</b> : postulat 1 ; <b>N.C. 2</b> : notion commune 2 ; <b>Hyp.</b> : ce qui est donné ou supposé. Le chiffre dans le rond rouge numérote seulement la tâche de l’étape.</p>
       <p>En mode <b>Difficile</b> (case en haut), il n’y a plus de liste : on touche soi-même le morceau sur la figure, et l’on cite la raison parmi toutes celles du livre.</p>
       <p>Certaines étapes demandent plutôt de <b>construire</b> sur la figure. Chaque erreur coûte une étoile ; la démonstration avance quand la réponse est juste.</p>`;
     help.addEventListener('toggle', () => {
