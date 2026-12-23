@@ -103,10 +103,12 @@ export function leaves(fig, id) {
  */
 export function drawFigure(layer, fig, pts, st) {
   layer.replaceChildren();
-  const hl = new Set([...st.hl].flatMap((id) => leaves(fig, id)));
+  // Un carré ou un rectangle « sous » des droites met ces droites en valeur.
+  const under = (id) => { const e = fig.elems[id]; return e && (e.t === 'sq' || e.t === 'rect') ? [].concat(e.of) : [id]; };
+  const hl = new Set([...st.hl].flatMap(under).flatMap((id) => leaves(fig, id)));
   const focus = new Set([...st.focus].flatMap((id) => leaves(fig, id)));
   const shown = (id, e) => (e.t === 'seg' || e.t === 'circ') ? st.visible.has(id) : (focus.has(id) || hl.has(id));
-  const items = Object.entries(fig.elems).filter(([id, e]) => !e.parts && shown(id, e));
+  const items = Object.entries(fig.elems).filter(([id, e]) => !e.parts && e.t !== 'sq' && e.t !== 'rect' && shown(id, e));
   const order = { poly: 0, circ: 1, ang: 2, seg: 3 };
   items.sort((a, b) => order[a[1].t] - order[b[1].t] || (b[1].r || 0) - (a[1].r || 0));
   for (const [id, e] of items) {
@@ -176,6 +178,7 @@ export function glyph(fig, pts, id) {
       return `<path d="${sectorPath(G.add(o, s.u1), o, G.add(o, s.u2), s.r)}" fill="${COLORS[s.c]}"/>`;
     }).join(''));
   }
+  if (e.t === 'sq' || e.t === 'rect') return squareGlyph(fig, pts, e, scale);
   // Segments et polygones : la forme réelle, à l'échelle.
   const all = parts.map((pid) => ({ e: fig.elems[pid], P: elemPoints(fig, pts, pid) }));
   pp = all.flatMap((x) => x.P);
@@ -192,6 +195,26 @@ export function glyph(fig, pts, id) {
     }
     return `<polygon points="${Q.map((p) => `${fmt(p.x)},${fmt(p.y)}`).join(' ')}" fill="${COLORS[q.c]}" stroke="${COLORS.k}" stroke-width="1" stroke-linejoin="round"/>`;
   }).join(''));
+}
+
+const segLen = (fig, pts, id) => { const [a, b] = fig.elems[id].p.map((k) => pts[k]); return G.dist(a, b); };
+const segColor = (fig, id) => { const e = fig.elems[id]; return e.parts ? segColor(fig, leaves(fig, id)[0]) : e.c; };
+
+/** Carré d'une droite, ou rectangle compris sous deux droites (Livre II). */
+function squareGlyph(fig, pts, e, scale) {
+  const [s1, s2] = e.t === 'sq' ? [e.of, e.of] : e.of;
+  let w = segLen(fig, pts, s1) * scale, hh = segLen(fig, pts, s2) * scale;
+  const k = Math.min(1, 80 / Math.max(w, hh));
+  w *= k; hh *= k;
+  const c1 = COLORS[e.c || segColor(fig, s1)], c2 = COLORS[segColor(fig, s2)];
+  const pad = 4, W = w + 2 * pad, H = hh + 2 * pad;
+  let inner = `<rect x="${pad}" y="${pad}" width="${fmt(w)}" height="${fmt(hh)}" fill="${c1}" stroke="${COLORS.k}" stroke-width="1"/>`;
+  if (e.t === 'rect') {
+    inner += `<line x1="${pad}" y1="${fmt(pad + hh)}" x2="${fmt(pad + w)}" y2="${fmt(pad + hh)}" stroke="${COLORS[segColor(fig, s1)]}" stroke-width="4"/>` +
+      `<line x1="${fmt(pad + w)}" y1="${pad}" x2="${fmt(pad + w)}" y2="${fmt(pad + hh)}" stroke="${c2}" stroke-width="4"/>`;
+    if (c1 === c2) inner = inner.replace(`fill="${c1}"`, `fill="${c1}" fill-opacity=".55"`);
+  }
+  return `<svg class="glyph" width="${fmt(W)}" height="${fmt(H)}" viewBox="0 0 ${fmt(W)} ${fmt(H)}">${inner}</svg>`;
 }
 
 function bbox(pp) {
@@ -241,7 +264,13 @@ export function elementsAt(fig, pts, pos, type, visible, tol) {
   for (const [id, e] of Object.entries(fig.elems)) {
     if (e.t !== type) continue;
     const P = e.p.map((k) => pts[k]);
-    if (type === 'seg') {
+    if (type === 'sq' || type === 'rect') {
+      // On désigne le carré ou le rectangle par la droite (une des droites) qui le porte.
+      const segs = [].concat(e.of);
+      const hit = segs.some((sid) => leaves(fig, sid).every((x) => visible.has(x)) &&
+        G.distToLine({ a: pts[fig.elems[sid].p[0]], b: pts[fig.elems[sid].p[1]], t0: 0, t1: 1 }, pos).d < tol);
+      if (hit) out.push({ id, size: segs.reduce((m, sid) => m * segLen(fig, pts, sid), e.t === 'sq' ? segLen(fig, pts, segs[0]) : 1) });
+    } else if (type === 'seg') {
       if (!leaves(fig, id).every((x) => visible.has(x))) continue;
       const d = G.distToLine({ a: P[0], b: P[1], t0: 0, t1: 1 }, pos).d;
       if (d < tol) out.push({ id, size: G.dist(P[0], P[1]) });

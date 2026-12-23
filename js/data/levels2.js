@@ -26,7 +26,7 @@ const area = (pts) => Math.abs(pts.reduce((s, p, i) => s + G.cross(p, pts[(i + 1
  * Cherche un parallélogramme tracé (côtés éventuellement en plusieurs
  * morceaux alignés) d'aire et d'angle donnés. fixed : [A, B] imposés.
  */
-function findParallelogram(Q, { aire, theta, fixed = null }) {
+export function findParallelogram(Q, { aire, theta, fixed = null, square = false }) {
   const pts = Q.pts, n = pts.length;
   const adj = new Map();
   const key = (i, j) => (i < j ? i * 4096 + j : j * 4096 + i);
@@ -40,6 +40,7 @@ function findParallelogram(Q, { aire, theta, fixed = null }) {
     const u = G.sub(q, p), w = G.sub(s, p);
     const a = Math.abs(G.cross(u, w));
     if (Math.abs(a - aire) > 1e-3 * aire) return false;
+    if (square && Math.abs(G.len(u) - G.len(w)) > 1e-3 * G.len(u)) return false;
     const th = G.angleBetween(u, w);
     return Math.abs(th - theta) < 1e-4 || Math.abs(Math.PI - th - theta) < 1e-4;
   };

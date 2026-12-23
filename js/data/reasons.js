@@ -88,18 +88,59 @@ export const PROPS = [null,
   'Si le carré d’un des côtés d’un triangle est égal aux carrés des deux autres côtés, l’angle compris par ces deux côtés est droit.',
 ];
 
-/** Toutes les raisons citables : id → { label, text, family }. */
+// ------------------------------------------------------------ Livre II --
+export const DEFINITIONS2 = {
+  IID1: 'Tout parallélogramme rectangle est dit compris sous les deux droites qui comprennent l’angle droit.',
+  IID2: 'Dans tout parallélogramme, l’un quelconque des parallélogrammes placés autour de la diagonale, avec les deux compléments, est appelé gnomon.',
+};
+
+export const PROPS2 = [null,
+  'Si l’on a deux droites, et que l’une d’elles soit coupée en tant de parties qu’on voudra, le rectangle compris sous ces deux droites est égal aux rectangles compris sous la droite non coupée et sous chacune des parties de l’autre.',
+  'Si une droite est coupée comme on voudra, les rectangles compris sous la droite entière et sous chacune de ses parties sont égaux au carré de la droite entière.',
+  'Si une droite est coupée comme on voudra, le rectangle compris sous la droite entière et l’une de ses parties est égal au rectangle compris sous les deux parties, avec le carré de la partie déjà nommée.',
+  'Si une droite est coupée comme on voudra, le carré de la droite entière est égal aux carrés des parties, avec deux fois le rectangle compris sous les parties.',
+  'Si une droite est coupée en parties égales et en parties inégales, le rectangle compris sous les parties inégales, avec le carré de la droite placée entre les sections, est égal au carré de la moitié.',
+  'Si une droite est coupée en deux parties égales, et qu’on lui ajoute en ligne droite une autre droite, le rectangle compris sous la droite entière avec l’ajoutée et sous l’ajoutée, avec le carré de la moitié, est égal au carré de la droite composée de la moitié et de l’ajoutée.',
+  'Si une droite est coupée comme on voudra, le carré de la droite entière et celui de l’une des parties, pris ensemble, sont égaux à deux fois le rectangle compris sous la droite entière et cette partie, avec le carré de l’autre partie.',
+  'Si une droite est coupée comme on voudra, quatre fois le rectangle compris sous la droite entière et l’une des parties, avec le carré de l’autre partie, est égal au carré de la droite composée de la droite entière et de la partie déjà nommée.',
+  'Si une droite est coupée en parties égales et en parties inégales, les carrés des parties inégales sont doubles du carré de la moitié et du carré de la droite placée entre les sections.',
+  'Si une droite est coupée en deux parties égales, et qu’on lui ajoute en ligne droite une autre droite, le carré de la droite entière avec l’ajoutée et le carré de l’ajoutée sont doubles du carré de la moitié et du carré de la droite composée de la moitié et de l’ajoutée.',
+  'Couper une droite donnée de manière que le rectangle compris sous la droite entière et l’un de ses segments soit égal au carré de l’autre segment.',
+  'Dans les triangles obtusangles, le carré du côté opposé à l’angle obtus surpasse les carrés des côtés qui comprennent l’angle obtus, de deux fois le rectangle compris sous l’un de ces côtés, sur le prolongement duquel tombe la perpendiculaire, et sous la droite prise au dehors entre la perpendiculaire et l’angle obtus.',
+  'Dans les triangles acutangles, le carré du côté opposé à un angle aigu est plus petit que les carrés des côtés qui comprennent cet angle, de deux fois le rectangle compris sous l’un de ces côtés, sur lequel tombe la perpendiculaire, et sous la droite prise au dedans entre la perpendiculaire et l’angle aigu.',
+  'Construire un carré égal à une figure rectiligne donnée.',
+];
+
+/** Les livres : énoncés et définitions propres. */
+export const BOOKS = {
+  1: { props: PROPS, defs: DEFINITIONS, title: 'Les triangles, les parallèles et les parallélogrammes' },
+  2: { props: PROPS2, defs: DEFINITIONS2, title: 'Les rectangles et les carrés : l’algèbre des figures' },
+};
+
+/** Énoncé d'une proposition. */
+export const propText = (book, n) => BOOKS[book].props[n];
+
+/** Rang d'une proposition dans l'ordre du livre (I.1 < I.48 < II.1…). */
+export const ordOf = (book, n) => book * 100 + n;
+
+/** Toutes les raisons citables : id → { label, text, family, ord }. */
 export const REASONS = {};
-for (const [k, t] of Object.entries(DEFINITIONS)) REASONS[k] = { label: 'Déf. ' + k.slice(1), text: t, family: 'def' };
+for (const [k, t] of Object.entries(DEFINITIONS)) REASONS[k] = { label: 'Déf. ' + k.slice(1), text: t, family: 'def', book: 1, ord: 100 };
+for (const [k, t] of Object.entries(DEFINITIONS2)) REASONS[k] = { label: 'Déf. II.' + k.slice(3), text: t, family: 'def', book: 2, ord: 200 };
 for (const [k, t] of Object.entries(POSTULATES)) REASONS[k] = { label: 'Post. ' + k.slice(1), text: t, family: 'post' };
 for (const [k, t] of Object.entries(NOTIONS)) {
   const label = { TOUT: 'N.C. (le tout)', DBL: 'N.C. (doubles)', MOIT: 'N.C. (moitiés)' }[k] || 'N.C. ' + k.slice(2);
   REASONS[k] = { label, text: t, family: 'nc' };
 }
 REASONS.HYP = { label: 'Hyp.', text: 'Hypothèse : c’est ce qui est donné, ou ce que l’on suppose.', family: 'hyp' };
-for (let n = 1; n <= 48; n++) REASONS['I.' + n] = { label: 'I.' + n, text: PROPS[n], family: 'prop', n };
+for (const [b, B] of Object.entries(BOOKS)) {
+  for (let n = 1; n < B.props.length; n++) {
+    const id = ROMAN[b] + '.' + n;
+    REASONS[id] = { label: id, text: B.props[n], family: 'prop', book: +b, n, ord: ordOf(+b, n) };
+  }
+}
 
-/** Raisons dont on dispose en démontrant la proposition n. */
-export function reasonPool(n) {
-  return Object.keys(REASONS).filter((k) => REASONS[k].family !== 'prop' || REASONS[k].n < n);
+/** Raisons dont on dispose en démontrant la proposition de rang ord. */
+export function reasonPool(ord) {
+  return Object.keys(REASONS).filter((k) => (REASONS[k].ord || 0) < ord);
 }

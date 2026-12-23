@@ -12,6 +12,8 @@
 //   leurres x, y), [R] un angle droit, [2R] deux angles droits.
 import * as G from '../geom.js';
 import { MORE_LEVELS } from './levels2.js';
+import { BOOK2 } from './book2.js';
+import { ordOf } from './reasons.js';
 
 const S = (p, c, o = {}) => ({ t: 'seg', p: [...p], c, ...o });
 const A = (p, c, r = 30, o = {}) => ({ t: 'ang', p: [...p], c, r, ...o });
@@ -590,8 +592,9 @@ export const LEVELS = [
   },
 ];
 
-LEVELS.push(...MORE_LEVELS);
-LEVELS.sort((a, b) => a.n - b.n);
+LEVELS.push(...MORE_LEVELS, ...BOOK2);
+for (const l of LEVELS) { l.book = l.book || 1; l.ord = ordOf(l.book, l.n); }
+LEVELS.sort((a, b) => a.ord - b.ord);
 
 export const LEVEL_BY_ID = Object.fromEntries(LEVELS.map((l) => [l.id, l]));
 
@@ -599,7 +602,7 @@ export const LEVEL_BY_ID = Object.fromEntries(LEVELS.map((l) => [l.id, l]));
 export function toolsFor(level, TOOLS, BASE, ORDER) {
   const out = new Set(BASE);
   for (const [k, t] of Object.entries(TOOLS)) {
-    if (t.unlock && LEVEL_BY_ID[t.unlock].n < level.n) out.add(k);
+    if (t.unlock && LEVEL_BY_ID[t.unlock].ord < level.ord) out.add(k);
   }
   return ORDER.filter((k) => out.has(k));
 }

@@ -180,6 +180,33 @@ const SOLUTIONS = {
     const beyond = G.add(pd, G.mul(G.norm(G.sub(pd, pb)), 60));
     t.use('app44', [D, G1, B, t.id('C'), D, t.id('F'), t.id('E'), t.id('G'), beyond]);
   },
+  'II.11'(t) {
+    const A = t.id('A'), B = t.id('B');
+    t.use('square', [A, B, { x: 450, y: 400 }]); const side = t.lastLine();
+    const C = t.pt({ x: 330, y: 490 });
+    t.use('mid', [A, C]); const E = t.lastPoint();
+    t.use('circle', [E, B]); const c = t.lastCircle();
+    t.use('produce', [{ id: side, t: 0.9 }]);
+    const F = t.inter(c, side, (ps) => ps.find((p) => p.y < 250));
+    t.use('square', [F, A, { x: 450, y: 180 }]);
+  },
+  'II.14'(t) {
+    const T = t.id('T'), U = t.id('U'), V = t.id('V');
+    t.use('perp', [{ id: 'gUV', t: 0.5 }, U]);
+    const Pp = t.pt(G.add(t.at('U'), { x: 0, y: -100 }));
+    t.use('p42', [T, U, V, Pp, U, V]);
+    const ls = t.S.objs.filter((o) => o.type === 'line').slice(-4);
+    const MV = ls[0].id, GV = ls[3].id;
+    const M = t.pt({ x: 215, y: 330 }), Gp = t.pt({ x: 330, y: 150 });
+    t.use('produce', [{ id: MV, t: 0.9 }]);
+    t.use('compass', [V, Gp, V]); const c1 = t.lastCircle();
+    const E = t.inter(c1, MV, (ps) => ps.find((p) => p.x > 330));
+    t.use('mid', [M, E]); const O = t.lastPoint();
+    t.use('circle', [O, M]); const c2 = t.lastCircle();
+    t.use('produce', [{ id: GV, t: 0.9 }]);
+    const H = t.inter(c2, GV, (ps) => ps.find((p) => p.y > 330));
+    t.use('square', [V, H, { x: 420, y: 400 }]);
+  },
   'I.46'(t) {
     const A = t.id('A'), B = t.id('B');
     t.use('perp', [{ id: 'gAB', t: 0.5 }, A]); const l1 = t.lastLine();
@@ -225,6 +252,9 @@ function measure(fig, pts, id) {
   if (e.t === 'seg') return G.dist(P[0], P[1]);
   if (e.t === 'ang') return G.angleAt(P[0], P[1], P[2]);
   if (e.t === 'poly') return area(P);
+  const L = (sid) => { const q = fig.elems[sid].p.map((k) => pts[k]); return G.dist(q[0], q[1]); };
+  if (e.t === 'sq') return L(e.of) ** 2;
+  if (e.t === 'rect') return L(e.of[0]) * L(e.of[1]);
   return NaN;
 }
 
@@ -247,6 +277,7 @@ for (const { level, fig, pts } of figuresOf()) {
   test(`${level.id} : données de la démonstration cohérentes`, () => {
     for (const [id, e] of Object.entries(fig.elems)) {
       for (const k of e.p) assert.ok(pts[k], `${id} : point ${k} inconnu`);
+      for (const sid of [].concat(e.of || [])) assert.equal(fig.elems[sid]?.t, 'seg', `${id} : droite ${sid} inconnue`);
       if (e.parts) {
         for (const p of e.parts) assert.ok(fig.elems[p], `${id} : partie ${p} inconnue`);
         const sum = e.parts.reduce((s, p) => s + measure(fig, pts, p), 0);
@@ -254,7 +285,7 @@ for (const { level, fig, pts } of figuresOf()) {
       }
     }
     for (const id of fig.init) assert.ok(fig.elems[id], `init : ${id}`);
-    const pool = new Set(reasonPool(level.n));
+    const pool = new Set(reasonPool(level.ord));
     for (const [i, st] of fig.steps.entries()) {
       const where = `${level.id} étape ${i + 1}`;
       for (const id of [...tokenIds(st.say), ...tokenIds(st.s), ...(st.show || []), ...(st.add || []), ...(st.build?.need || [])]) {
@@ -275,7 +306,7 @@ for (const { level, fig, pts } of figuresOf()) {
       if (st.absurd) continue; // sous une supposition réfutée : faux par construction
       const toks = parseTokens(st.s);
       const txt = toks.filter((t) => t.text).map((t) => t.text).join('');
-      if (/[^=<>+×2,\s]/.test(txt)) continue; // énoncé en mots
+      if (/[^=<>+×0-9,\s]/.test(txt)) continue; // énoncé en mots
       // Découpe en égalités séparées par des virgules.
       const groups = [[]];
       for (const t of toks) {
@@ -289,7 +320,7 @@ for (const { level, fig, pts } of figuresOf()) {
           if (t.text) {
             for (const ch of t.text) {
               if ('=<>'.includes(ch)) { sides.push([]); rel.push(ch); blankSide.push(false); }
-              if (ch === '2') coef = 2;
+              if (/[0-9]/.test(ch)) coef = Number(ch);
             }
             continue;
           }
@@ -321,7 +352,7 @@ for (const { level, fig, pts } of figuresOf()) {
         // Les leurres doivent être faux.
         for (const t of g.filter((x) => x.blank)) {
           for (const alt of t.alts) {
-            const other = vals.length === 2 ? measure(fig, pts, alt) : NaN;
+            const other = measure(fig, pts, alt);
             if (sides.every((s) => s.length === 1)) {
               assert.ok(Math.abs(other - measure(fig, pts, t.blank)) > 1e-3, `${level.id} étape ${i + 1} : le leurre ${alt} est aussi juste`);
             }

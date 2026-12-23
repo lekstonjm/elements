@@ -1,6 +1,6 @@
 // Sommaire, progression et navigation.
 import { LEVELS, LEVEL_BY_ID } from './data/levels.js';
-import { ROMAN, PROPS, DEFINITIONS, POSTULATES, NOTIONS, REASONS } from './data/reasons.js';
+import { ROMAN, BOOKS, DEFINITIONS, POSTULATES, NOTIONS, REASONS } from './data/reasons.js';
 import { LevelScreen, starsHTML } from './game.js';
 import { COLORS } from './render.js';
 
@@ -42,28 +42,40 @@ const EMBLEM = `
 </svg>`;
 
 function home() {
-  const tiles = [];
-  for (let n = 1; n <= 48; n++) {
-    const level = LEVELS.find((l) => l.n === n);
-    if (level) {
-      const ok = store.playable(level);
-      const st = store.solved[level.id];
-      tiles.push(`
-        <a class="tile ${level.kind} ${ok ? '' : 'locked'} ${st ? 'solved' : ''}" ${ok ? `href="#/p/${level.id}"` : ''}>
-          <span class="num">${ROMAN[n]}</span>
-          <span class="kind">${level.kind === 'problem' ? 'Problème' : 'Théorème'}</span>
-          <span class="txt">${PROPS[n]}</span>
-          ${store.hard[level.id] ? '<span class="hard-mark" title="Démontrée en mode difficile">difficile ✓</span>' : ''}
-          ${st ? starsHTML(st) : ok ? '<span class="play">Jouer</span>' : '<span class="lock">Verrouillée</span>'}
-        </a>`);
-    } else {
-      tiles.push(`
-        <button class="tile admitted" data-admit="${n}">
-          <span class="num">${ROMAN[n]}</span>
-          <span class="kind">Admise</span>
-          <span class="txt">${PROPS[n]}</span>
-        </button>`);
+  const sections = [];
+  for (const [b, B] of Object.entries(BOOKS)) {
+    const book = +b;
+    const tiles = [];
+    for (let n = 1; n < B.props.length; n++) {
+      const level = LEVELS.find((l) => l.book === book && l.n === n);
+      if (level) {
+        const ok = store.playable(level);
+        const st = store.solved[level.id];
+        tiles.push(`
+          <a class="tile ${level.kind} ${ok ? '' : 'locked'} ${st ? 'solved' : ''}" ${ok ? `href="#/p/${level.id}"` : ''}>
+            <span class="num">${ROMAN[n]}</span>
+            <span class="kind">${level.kind === 'problem' ? 'Problème' : 'Théorème'}</span>
+            <span class="txt">${B.props[n]}</span>
+            ${store.hard[level.id] ? '<span class="hard-mark" title="Démontrée en mode difficile">difficile ✓</span>' : ''}
+            ${st ? starsHTML(st) : ok ? '<span class="play">Jouer</span>' : '<span class="lock">Verrouillée</span>'}
+          </a>`);
+      } else {
+        tiles.push(`
+          <button class="tile admitted" data-admit="${book}.${n}">
+            <span class="num">${ROMAN[n]}</span>
+            <span class="kind">Admise</span>
+            <span class="txt">${B.props[n]}</span>
+          </button>`);
+      }
     }
+    const inBook = LEVELS.filter((l) => l.book === book);
+    const doneB = inBook.filter((l) => store.solved[l.id]).length;
+    sections.push(`
+      <section class="toc" id="livre-${book}">
+        <h2>Livre ${ROMAN[book]} <small>${B.title}</small></h2>
+        <p class="book-progress">${doneB} / ${inBook.length}</p>
+        <div class="tiles">${tiles.join('')}</div>
+      </section>`);
   }
   const total = LEVELS.length, done = LEVELS.filter((l) => store.solved[l.id]).length;
   app.innerHTML = `
@@ -73,21 +85,18 @@ function home() {
         <p class="pre">Les six premiers livres des</p>
         <h1>Éléments d’Euclide</h1>
         <p class="sub">où l’on emploie des figures et des couleurs<br>au lieu de lettres, pour la plus grande facilité des apprenants.</p>
-        <p class="after">Livre premier — d’après l’édition d’Oliver Byrne, Londres, 1847</p>
+        <p class="after">Livres ${Object.keys(BOOKS).map((b) => ROMAN[b]).join(', ')} — d’après l’édition d’Oliver Byrne, Londres, 1847</p>
         <div class="rule"><i style="background:${COLORS.r}"></i><i style="background:${COLORS.y}"></i><i style="background:${COLORS.b}"></i></div>
-        <p class="intro">Construis les figures avec la règle et le compas d’Euclide, puis démontre les théorèmes en assemblant, comme Byrne, des morceaux colorés de la figure. Chaque problème résolu te donne un nouvel instrument ; chaque théorème démontré devient une raison que tu pourras citer. Le chemin mène au théorème de Pythagore (Prop. XLVII) et à sa réciproque (Prop. XLVIII).</p>
+        <p class="intro">Construis les figures avec la règle et le compas d’Euclide, puis démontre les théorèmes en assemblant, comme Byrne, des morceaux colorés de la figure. Chaque problème résolu te donne un nouvel instrument ; chaque théorème démontré devient une raison que tu pourras citer. Le premier livre mène au théorème de Pythagore (I.47) ; le second en tire une algèbre faite de rectangles et de carrés.</p>
         <p class="progress">${done} / ${total} propositions démontrées</p>
         <div class="actions">
           <a class="btn primary" href="#/p/${(LEVELS.find((l) => !store.solved[l.id] && store.playable(l)) || LEVELS[0]).id}">${done ? 'Continuer' : 'Commencer'}</a>
           <button class="btn ref-btn">Définitions, postulats, notions communes</button>
         </div>
       </header>
-      <section class="toc">
-        <h2>Table des propositions du Livre I</h2>
-        <p class="legend"><span class="tile-mini problem"></span> problème à construire <span class="tile-mini theorem"></span> théorème à démontrer</p>
-        <div class="tiles">${tiles.join('')}</div>
-        <label class="toggle teacher"><input type="checkbox" class="unlock-all" ${store.settings.unlockAll ? 'checked' : ''}> Mode enseignant : tout débloquer</label>
-      </section>
+      <p class="legend"><span class="tile-mini problem"></span> problème à construire <span class="tile-mini theorem"></span> théorème à démontrer</p>
+      ${sections.join('')}
+      <label class="toggle teacher"><input type="checkbox" class="unlock-all" ${store.settings.unlockAll ? 'checked' : ''}> Mode enseignant : tout débloquer</label>
     </div>`;
   app.querySelector('.unlock-all').addEventListener('change', (e) => {
     store.settings.unlockAll = e.target.checked;
@@ -95,8 +104,8 @@ function home() {
     home();
   });
   app.querySelectorAll('[data-admit]').forEach((b) => b.addEventListener('click', () => {
-    const n = +b.dataset.admit;
-    modal(`<h2>Proposition ${ROMAN[n]}.</h2><p class="enunc">${PROPS[n]}</p><p class="small">Cette proposition n’est pas jouée ici : elle est admise, et tu peux la citer comme raison (I.${n}) dans les démonstrations qui suivent.</p>`);
+    const [bk, n] = b.dataset.admit.split('.').map(Number);
+    modal(`<h2>Livre ${ROMAN[bk]}, proposition ${ROMAN[n]}.</h2><p class="enunc">${BOOKS[bk].props[n]}</p><p class="small">Cette proposition n’est pas jouée ici : elle est admise, et tu peux la citer comme raison (${ROMAN[bk]}.${n}) dans les démonstrations qui suivent.</p>`);
   }));
   app.querySelector('.ref-btn').addEventListener('click', reference);
 }
@@ -113,6 +122,7 @@ function reference() {
   const list = (o) => Object.keys(o).map((k) => `<li><b>${REASONS[k].label}</b> ${o[k]}</li>`).join('');
   modal(`
     <h2>Définitions</h2><ul class="ref">${list(DEFINITIONS)}</ul>
+    ${Object.entries(BOOKS).filter(([b]) => b > 1).map(([b, B]) => `<h2>Définitions du livre ${ROMAN[b]}</h2><ul class="ref">${list(B.defs)}</ul>`).join('')}
     <h2>Postulats</h2><p class="small">Qu’on nous accorde de :</p><ul class="ref">${list(POSTULATES)}</ul>
     <h2>Notions communes</h2><ul class="ref">${list(NOTIONS)}</ul>`);
 }
@@ -120,7 +130,7 @@ window.addEventListener('show-reference', reference);
 
 function route() {
   document.querySelectorAll('.modal').forEach((m) => m.remove());
-  const m = location.hash.match(/^#\/p\/(I\.\d+)$/);
+  const m = location.hash.match(/^#\/p\/([IVX]+\.\d+)$/);
   const level = m && LEVEL_BY_ID[m[1]];
   if (level && store.playable(level)) {
     new LevelScreen(app, level, store);

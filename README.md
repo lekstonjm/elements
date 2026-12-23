@@ -1,8 +1,14 @@
 # Les Éléments d’Euclide — à la manière d’Oliver Byrne
 
-Jeu éducatif pour construire et démontrer les propositions du **Livre I** des
-*Éléments* : les 48 propositions, du triangle équilatéral (I.1) au **théorème
-de Pythagore** (I.47) et à sa **réciproque** (I.48). La direction artistique
+Jeu éducatif pour construire et démontrer les propositions des *Éléments*,
+livre après livre :
+
+- **Livre I** (48 propositions) : du triangle équilatéral (I.1) au **théorème
+  de Pythagore** (I.47) et à sa **réciproque** (I.48) ;
+- **Livre II** (14 propositions) : l’« algèbre géométrique », où les produits
+  sont des rectangles et les carrés des carrés, jusqu’à la section dorée
+  (II.11) et la quadrature d’une figure rectiligne (II.14).
+ La direction artistique
 reprend l’édition d’Oliver Byrne (1847). Les figures sont faites de traits
 épais rouges, jaunes, bleus et noirs, et les démonstrations s’écrivent avec des
 **pictogrammes tirés de la figure** au lieu de lettres.
@@ -57,8 +63,8 @@ la manière de Byrne.
   marqués : les étapes faites sous la supposition à réfuter sont bordées de
   pointillés rouges.
 
-Les 48 propositions sont jouées. Une démonstration ne peut citer que des
-propositions antérieures, comme chez Euclide.
+Toutes les propositions des livres présents sont jouées. Une démonstration ne
+peut citer que des propositions antérieures, comme chez Euclide.
 
 Progression et étoiles sont enregistrées dans le navigateur (`localStorage`). Le
 *mode enseignant* du sommaire débloque tout.
@@ -74,7 +80,8 @@ Progression et étoiles sont enregistrées dans le navigateur (`localStorage`). 
 | `js/render.js` | rendu « Byrne » de la figure et des pictogrammes |
 | `js/proof.js` | déroulé d’une démonstration |
 | `js/game.js`, `js/main.js` | écrans, sommaire, progression |
-| `js/data/levels.js`, `js/data/levels2.js` | **les niveaux** (données) |
+| `js/data/levels.js`, `levels2.js` | **les niveaux** du Livre I (données) |
+| `js/data/book2.js` | les niveaux du Livre II |
 | `js/data/reasons.js` | définitions, postulats, notions communes, énoncés |
 
 ### Ajouter une proposition
@@ -87,7 +94,9 @@ Tout se passe dans `js/data/levels.js` (ou `levels2.js`).
   `A` angle, `T` polygone, `C` cercle ; un élément peut être la somme de
   `parts`) et les étapes. Dans les textes, `[id]` affiche un pictogramme,
   `[?id:leurre1,leurre2]` crée une case à remplir, et `[R]` / `[2R]` affichent
-  un ou deux angles droits. Une étape `absurd: true` est faite sous une
+  un ou deux angles droits. Pour le Livre II, `Q(droite)` est le carré d’une
+  droite et `Rc(d1, d2)` le rectangle compris sous deux droites : ils
+  n’ont pas de tracé propre et se dessinent en pictogrammes. Une étape `absurd: true` est faite sous une
   supposition que la démonstration réfute.
 
 ## Tests

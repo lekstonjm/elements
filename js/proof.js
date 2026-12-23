@@ -88,7 +88,7 @@ export class ProofPlayer {
     this.idx = 0;
     this.done = [];
     this.mistakes = 0;
-    this.pool = reasonPool(ui.level.n);
+    this.pool = reasonPool(ui.level.ord);
     this.panel = ui.panel;
     this.panel.innerHTML = '<ol class="steps"></ol><div class="current"></div>';
     this.stepsEl = this.panel.querySelector('.steps');
@@ -257,8 +257,12 @@ export class ProofPlayer {
     if (this.phase === 'build') {
       h += '<p class="ask">À toi de construire : utilise les outils au-dessus de la figure.</p>';
     } else if (this.hardBlank) {
-      const kind = { seg: 'la droite', ang: 'l’angle', poly: 'la figure' }[this.fig.elems[this.blank.blank].t];
-      h += `<p class="ask"><span class="num">1</span> Complète : touche sur la figure ${kind} qui remplace le « ? ».</p>` +
+      const kind = {
+        seg: 'touche sur la figure la droite qui remplace le « ? »', ang: 'touche sur la figure l’angle qui remplace le « ? »',
+        poly: 'touche sur la figure la figure qui remplace le « ? »', sq: 'touche sur la figure la droite dont le carré remplace le « ? »',
+        rect: 'touche sur la figure une des droites qui comprennent le rectangle',
+      }[this.fig.elems[this.blank.blank].t];
+      h += `<p class="ask"><span class="num">1</span> Complète : ${kind}.</p>` +
         `<p class="small">${this.sel ? (this.selCount > 1 ? 'Plusieurs morceaux se superposent ici : touche encore au même endroit pour passer au suivant.' : 'Vérifie le morceau choisi, puis valide.') : 'Rien n’est choisi pour l’instant.'}</p>` +
         `<div class="choices"><button class="btn primary validate" ${this.sel ? '' : 'disabled'}>Valider</button></div>`;
     } else if (this.phase === 'blank') {
@@ -293,19 +297,25 @@ export class ProofPlayer {
 
   /** Mode difficile : toutes les raisons disponibles, par familles, en abrégé. */
   citeHTML() {
-    const fams = [
-      ['hyp', 'Hypothèse'], ['def', 'Définitions'], ['post', 'Postulats'], ['nc', 'Notions communes'], ['prop', 'Propositions'],
-    ];
+    const R = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII'];
+    const groups = [];
+    const add = (name, f, ks) => { if (ks.length) groups.push([name, f, ks]); };
+    const of = (f, b) => this.pool.filter((k) => REASONS[k].family === f && (b === undefined || REASONS[k].book === b));
+    const books = [...new Set(this.pool.map((k) => REASONS[k].book).filter(Boolean))].sort((a, b) => a - b);
+    const many = books.length > 1;
+    add('Hypothèse', 'hyp', of('hyp'));
+    for (const b of books) add('Définitions' + (many ? ' ' + R[b] : ''), 'def', of('def', b));
+    add('Postulats', 'post', of('post'));
+    add('Notions communes', 'nc', of('nc'));
+    for (const b of books) add('Propositions' + (many ? ' ' + R[b] : ''), 'prop', of('prop', b));
     const short = (k) => {
       const r = REASONS[k];
-      if (r.family === 'prop') return r.label.slice(2);
+      if (r.family === 'prop') return String(r.n);
       if (r.family === 'hyp') return 'Hyp.';
-      return { TOUT: 'le tout', DBL: 'doubles', MOIT: 'moitiés' }[k] || r.label.replace(/^\D+/, '');
+      return { TOUT: 'le tout', DBL: 'doubles', MOIT: 'moitiés' }[k] || r.label.replace(/^.*?(\d+)$/, '$1');
     };
     let h = '<div class="cite">';
-    for (const [f, name] of fams) {
-      const ks = this.pool.filter((k) => REASONS[k].family === f);
-      if (!ks.length) continue;
+    for (const [name, f, ks] of groups) {
       h += `<div class="cite-fam fam-${f}"><span class="cite-name">${name}</span><span class="cite-keys">` +
         ks.map((k) => `<button class="cite-key ${k === this.whySel ? 'on' : ''}" data-cite="${k}" title="${esc(REASONS[k].label)}">${esc(short(k))}</button>`).join('') +
         '</span></div>';
