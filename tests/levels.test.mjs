@@ -427,6 +427,16 @@ for (const { level, fig, pts } of figuresOf()) {
     }
   });
 
+  test(`${level.id} : les notions communes d’égalité ne justifient pas d’inégalité`, () => {
+    const EQ = ['NC1', 'NC2', 'NC3', 'NC4', 'TOUT', 'DBL', 'MOIT'], NE = ['INEGA', 'INEGR', 'PLUS'];
+    for (const [i, st] of fig.steps.entries()) {
+      if (!st.s) continue;
+      const ineq = /[<>]/.test(st.s);
+      assert.ok(!(ineq && EQ.includes(st.why)), `${level.id} étape ${i + 1} : inégalité justifiée par ${st.why}`);
+      assert.ok(!(!ineq && NE.includes(st.why)), `${level.id} étape ${i + 1} : égalité justifiée par ${st.why}`);
+    }
+  });
+
   test(`${level.id} : en mode difficile, chaque case se désigne sur la figure`, () => {
     const visible = new Set(fig.init);
     const leaves = (id) => (fig.elems[id].parts ? fig.elems[id].parts.flatMap(leaves) : [id]);

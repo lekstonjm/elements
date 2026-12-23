@@ -32,6 +32,9 @@ export const NOTIONS = {
   NC3: 'Si de choses égales on retranche des choses égales, les restes sont égaux.',
   NC4: 'Les choses qui coïncident l’une avec l’autre sont égales entre elles.',
   NC5: 'Le tout est plus grand que la partie.',
+  INEGA: 'Si à des choses inégales on ajoute des choses égales, les touts sont inégaux.',
+  INEGR: 'Si de choses inégales on retranche des choses égales, les restes sont inégaux.',
+  PLUS: 'Ce qui est plus grand qu’une chose est plus grand que ce qui lui est égal, et à plus forte raison que ce qui est plus petit qu’elle.',
   TOUT: 'Le tout est égal à toutes ses parties prises ensemble.',
   DBL: 'Les choses qui sont doubles d’une même chose, ou de choses égales, sont égales entre elles.',
   MOIT: 'Les choses qui sont moitiés d’une même chose, ou de choses égales, sont égales entre elles.',
@@ -181,7 +184,7 @@ for (const [b, B] of Object.entries(BOOKS)) {
 }
 for (const [k, t] of Object.entries(POSTULATES)) REASONS[k] = { label: 'Post. ' + k.slice(1), text: t, family: 'post' };
 for (const [k, t] of Object.entries(NOTIONS)) {
-  const label = { TOUT: 'N.C. (le tout)', DBL: 'N.C. (doubles)', MOIT: 'N.C. (moitiés)' }[k] || 'N.C. ' + k.slice(2);
+  const label = { TOUT: 'N.C. (le tout)', DBL: 'N.C. (doubles)', MOIT: 'N.C. (moitiés)', INEGA: 'N.C. (inégaux +)', INEGR: 'N.C. (inégaux −)', PLUS: 'N.C. (à plus forte raison)' }[k] || 'N.C. ' + k.slice(2);
   REASONS[k] = { label, text: t, family: 'nc' };
 }
 REASONS.HYP = { label: 'Hyp.', text: 'Hypothèse : c’est ce qui est donné, ou ce que l’on suppose.', family: 'hyp' };

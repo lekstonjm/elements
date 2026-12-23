@@ -397,9 +397,9 @@ export const LEVELS = [
       steps: [
         { say: 'Les droites [AB] et [CD] sont parallèles, et [EF] tombe sur elles.' },
         { absurd: true, say: 'Si [aAGH] n’était pas égal à [aGHD], l’un serait plus grand. Supposons :', s: '[aAGH] > [aGHD]', why: 'HYP' },
-        { absurd: true, say: 'Ajoutons [aBGH] de part et d’autre :', s: '[aAGH] + [aBGH] > [aGHD] + [aBGH]', why: 'NC2' },
+        { absurd: true, say: 'Ajoutons [aBGH] de part et d’autre :', s: '[aAGH] + [aBGH] > [aGHD] + [aBGH]', why: 'INEGA' },
         { s: '[aAGH] + [aBGH] = [2R]', why: 'I.13' },
-        { absurd: true, s: '[aBGH] + [aGHD] < [2R]', why: 'NC1' },
+        { absurd: true, s: '[aBGH] + [aGHD] < [2R]', why: 'PLUS' },
         { absurd: true, say: 'Alors [AB] et [CD], prolongées, se rencontreraient du côté où les angles sont plus petits que deux droits.', why: 'P5' },
         { say: 'Or des parallèles ne se rencontrent jamais : la supposition est absurde.', s: '[aAGH] = [?aGHD:aBGH]', why: 'D23' },
         { s: '[aEGB] = [?aAGH:aBGH]', why: 'I.15' },
