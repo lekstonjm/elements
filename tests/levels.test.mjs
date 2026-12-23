@@ -207,6 +207,64 @@ const SOLUTIONS = {
     const H = t.inter(c2, GV, (ps) => ps.find((p) => p.y > 330));
     t.use('square', [V, H, { x: 420, y: 400 }]);
   },
+  'III.1'(t) {
+    const p1 = t.pt({ x: 450 + 200 * Math.cos(2.5), y: 320 + 200 * Math.sin(2.5) });
+    const p2 = t.pt({ x: 450 + 200 * Math.cos(0.4), y: 320 + 200 * Math.sin(0.4) });
+    t.use('segment', [p1, p2]); const ch = t.lastLine();
+    t.use('mid', [p1, p2]); const m = t.lastPoint();
+    t.use('perp', [{ id: ch, t: 0.5 }, m]); const pl = t.lastLine();
+    const v = t.S.evaluate();
+    const ps = intersections(v.get(pl), v.get('gcO')).map((x) => x.p);
+    const a = t.pt(ps[0]), b = t.pt(ps[1]);
+    t.use('mid', [a, b]);
+  },
+  'III.17'(t) {
+    const E = t.id('E'), A = t.id('A');
+    t.use('segment', [A, E]); const ae = t.lastLine();
+    const D = t.inter(ae, 'gcE');
+    t.use('circle', [E, A]); const big = t.lastCircle();
+    t.use('perp', [{ id: ae, t: 0.5 }, D]); const pl = t.lastLine();
+    const F = t.inter(pl, big, (ps) => ps.sort((p, q) => p.y - q.y)[0]);
+    t.use('segment', [E, F]); const ef = t.lastLine();
+    const B = t.inter(ef, 'gcE');
+    t.use('segment', [A, B]);
+  },
+  'III.25'(t) {
+    const A = t.id('A'), B = t.id('B'), C = t.id('C');
+    t.use('segment', [A, B]); const l1 = t.lastLine();
+    t.use('mid', [A, B]); const m1 = t.lastPoint();
+    t.use('perp', [{ id: l1, t: 0.5 }, m1]); const p1 = t.lastLine();
+    t.use('segment', [B, C]); const l2 = t.lastLine();
+    t.use('mid', [B, C]); const m2 = t.lastPoint();
+    t.use('perp', [{ id: l2, t: 0.5 }, m2]); const p2 = t.lastLine();
+    const E = t.inter(p1, p2);
+    t.use('circle', [E, A]);
+  },
+  'III.30'(t) {
+    const A = t.id('A'), B = t.id('B');
+    t.use('segment', [A, B]); const l = t.lastLine();
+    t.use('mid', [A, B]); const m = t.lastPoint();
+    t.use('perp', [{ id: l, t: 0.5 }, m]); const pl = t.lastLine();
+    t.inter(pl, 'gcO', (ps) => ps.sort((p, q) => p.y - q.y)[0]);
+  },
+  'III.33'(t) {
+    const A = t.id('A'), B = t.id('B');
+    t.use('angle', [t.id('S1'), t.id('V'), t.id('S2'), A, B, { x: 400, y: 300 }]); const ray = t.lastLine();
+    t.use('perp', [{ id: ray, t: 0.5 }, A]); const pl = t.lastLine();
+    t.use('mid', [A, B]); const m = t.lastPoint();
+    t.use('perp', [{ id: 'gAB', t: 0.5 }, m]); const pm = t.lastLine();
+    const Gp = t.inter(pl, pm);
+    t.use('circle', [Gp, A]);
+  },
+  'III.34'(t) {
+    const O = t.id('O');
+    const B = t.pt({ x: 360, y: 140 });
+    t.use('segment', [O, B]); const rad = t.lastLine();
+    t.use('perp', [{ id: rad, t: 0.5 }, B]);
+    const q = t.pt({ x: 460, y: 140 });
+    t.use('angle', [t.id('S1'), t.id('V'), t.id('S2'), B, q, { x: 420, y: 300 }]); const ray = t.lastLine();
+    t.inter(ray, 'gcO', (ps) => ps.sort((p, u) => u.y - p.y)[0]);
+  },
   'I.46'(t) {
     const A = t.id('A'), B = t.id('B');
     t.use('perp', [{ id: 'gAB', t: 0.5 }, A]); const l1 = t.lastLine();
@@ -254,6 +312,13 @@ function measure(fig, pts, id) {
   if (e.t === 'poly') return area(P);
   const L = (sid) => { const q = fig.elems[sid].p.map((k) => pts[k]); return G.dist(q[0], q[1]); };
   if (e.t === 'sq') return L(e.of) ** 2;
+  if (e.t === 'arc') {
+    if (e.parts) return e.parts.reduce((s2, k) => s2 + measure(fig, pts, k), 0);
+    const [c, a, b] = P, ang = (p) => Math.atan2(-(p.y - c.y), p.x - c.x);
+    let sw = ang(b) - ang(a);
+    while (sw <= 0) sw += 2 * Math.PI;
+    return sw * G.dist(c, a);
+  }
   if (e.t === 'rect') return L(e.of[0]) * L(e.of[1]);
   return NaN;
 }
@@ -359,6 +424,24 @@ for (const { level, fig, pts } of figuresOf()) {
           }
         }
       }
+    }
+  });
+
+  test(`${level.id} : en mode difficile, chaque case se désigne sur la figure`, () => {
+    const visible = new Set(fig.init);
+    const leaves = (id) => (fig.elems[id].parts ? fig.elems[id].parts.flatMap(leaves) : [id]);
+    const seen = (id) => leaves(id).every((x) => visible.has(x));
+    for (const [i, st] of fig.steps.entries()) {
+      (st.show || []).forEach((x) => visible.add(x));
+      (st.build?.need || []).forEach((x) => visible.add(x));
+      const b = parseTokens(st.s).find((t) => t.blank);
+      if (b) {
+        const e = fig.elems[b.blank];
+        const ok = e.t === 'seg' || e.t === 'arc' ? seen(b.blank)
+          : e.t === 'sq' ? seen(e.of) : e.t === 'rect' ? e.of.some(seen) : true;
+        assert.ok(ok, `${level.id} étape ${i + 1} : ${b.blank} n’est pas tracé sur la figure`);
+      }
+      (st.add || []).forEach((x) => visible.add(x));
     }
   });
 

@@ -84,6 +84,21 @@ function label(g, v, name) {
 
 // -------------------------------------------------------------- figure --
 
+/** Arc [centre, début, fin], parcouru dans le sens direct (contraire des aiguilles). */
+export function arcInfo(P) {
+  const [c, a, b] = P;
+  const ang = (p) => Math.atan2(-(p.y - c.y), p.x - c.x);
+  const a0 = ang(a);
+  let sweep = ang(b) - a0;
+  while (sweep <= 0) sweep += 2 * Math.PI;
+  return { c, r: G.dist(c, a), a0, sweep, at: (th) => G.V(c.x + G.dist(c, a) * Math.cos(th), c.y - G.dist(c, a) * Math.sin(th)), ang };
+}
+
+function arcPoints(P, n = 32) {
+  const A = arcInfo(P);
+  return Array.from({ length: n + 1 }, (_, k) => A.at(A.a0 + (A.sweep * k) / n));
+}
+
 export function elemPoints(fig, pts, id) {
   const e = fig.elems[id];
   return e.p.map((k) => pts[k]);
@@ -107,9 +122,9 @@ export function drawFigure(layer, fig, pts, st) {
   const under = (id) => { const e = fig.elems[id]; return e && (e.t === 'sq' || e.t === 'rect') ? [].concat(e.of) : [id]; };
   const hl = new Set([...st.hl].flatMap(under).flatMap((id) => leaves(fig, id)));
   const focus = new Set([...st.focus].flatMap((id) => leaves(fig, id)));
-  const shown = (id, e) => (e.t === 'seg' || e.t === 'circ') ? st.visible.has(id) : (focus.has(id) || hl.has(id));
+  const shown = (id, e) => (e.t === 'seg' || e.t === 'circ' || e.t === 'arc') ? st.visible.has(id) : (focus.has(id) || hl.has(id));
   const items = Object.entries(fig.elems).filter(([id, e]) => !e.parts && e.t !== 'sq' && e.t !== 'rect' && shown(id, e));
-  const order = { poly: 0, circ: 1, ang: 2, seg: 3 };
+  const order = { poly: 0, circ: 1, arc: 1.5, ang: 2, seg: 3 };
   items.sort((a, b) => order[a[1].t] - order[b[1].t] || (b[1].r || 0) - (a[1].r || 0));
   for (const [id, e] of items) {
     const P = elemPoints(fig, pts, id);
@@ -122,6 +137,9 @@ export function drawFigure(layer, fig, pts, st) {
       }, layer);
     } else if (e.t === 'circ') {
       h('circle', { cx: P[0].x, cy: P[0].y, r: G.dist(P[0], P[1]), fill: 'none', stroke: col, 'stroke-width': 1.6, class: cls }, layer);
+    } else if (e.t === 'arc') {
+      h('polyline', { points: arcPoints(P, 64).map((p) => `${fmt(p.x)},${fmt(p.y)}`).join(' '), fill: 'none', stroke: col,
+        'stroke-width': e.dash ? 3 : 5.5, 'stroke-dasharray': e.dash ? '9 7' : null, 'stroke-linecap': 'round', class: cls, 'data-el': id }, layer);
     } else if (e.t === 'ang') {
       h('path', { d: sectorPath(P[0], P[1], P[2], e.r), fill: col, class: cls, 'data-el': id }, layer);
     } else if (e.t === 'poly') {
@@ -131,7 +149,7 @@ export function drawFigure(layer, fig, pts, st) {
   if (st.labels) {
     const used = new Set();
     for (const [id, e] of Object.entries(fig.elems)) {
-      if (!e.parts && (e.t === 'seg' || e.t === 'circ') && st.visible.has(id)) e.p.forEach((k) => used.add(k));
+      if (!e.parts && (e.t === 'seg' || e.t === 'circ' || e.t === 'arc') && st.visible.has(id)) e.p.forEach((k) => used.add(k));
     }
     for (const k of used) label(layer, pts[k], k);
   }
@@ -179,6 +197,16 @@ export function glyph(fig, pts, id) {
     }).join(''));
   }
   if (e.t === 'sq' || e.t === 'rect') return squareGlyph(fig, pts, e, scale);
+  if (e.t === 'arc') {
+    const all = parts.map((pid) => ({ q: fig.elems[pid], P: arcPoints(elemPoints(fig, pts, pid), 24) }));
+    const pp2 = all.flatMap((x) => x.P);
+    const bb = bbox(pp2);
+    let sa = scale;
+    if (Math.max(bb.w, bb.h) * sa > 96) sa = 96 / Math.max(bb.w, bb.h);
+    if (Math.max(bb.w, bb.h) * sa < 26) sa = 26 / Math.max(bb.w, bb.h, 1);
+    return wrap(pp2.map((p) => G.mul(p, sa)), (tr) => all.map(({ q, P: A }) =>
+      `<polyline points="${A.map((p) => tr(G.mul(p, sa))).map((p) => `${fmt(p.x)},${fmt(p.y)}`).join(' ')}" fill="none" stroke="${COLORS[q.c]}" stroke-width="5" stroke-linecap="round"/>`).join(''));
+  }
   // Segments et polygones : la forme réelle, à l'échelle.
   const all = parts.map((pid) => ({ e: fig.elems[pid], P: elemPoints(fig, pts, pid) }));
   pp = all.flatMap((x) => x.P);
@@ -264,7 +292,13 @@ export function elementsAt(fig, pts, pos, type, visible, tol) {
   for (const [id, e] of Object.entries(fig.elems)) {
     if (e.t !== type) continue;
     const P = e.p.map((k) => pts[k]);
-    if (type === 'sq' || type === 'rect') {
+    if (type === 'arc') {
+      if (!leaves(fig, id).every((x) => visible.has(x))) continue;
+      const A = arcInfo(P);
+      let d = A.ang(pos) - A.a0;
+      while (d < 0) d += 2 * Math.PI;
+      if (Math.abs(G.dist(pos, A.c) - A.r) < tol && d <= A.sweep) out.push({ id, size: A.sweep * A.r });
+    } else if (type === 'sq' || type === 'rect') {
       // On désigne le carré ou le rectangle par la droite (une des droites) qui le porte.
       const segs = [].concat(e.of);
       const hit = segs.some((sid) => leaves(fig, sid).every((x) => visible.has(x)) &&

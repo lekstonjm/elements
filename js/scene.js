@@ -50,6 +50,21 @@ export const FNS = {
     const w = G.mul(G.rotate(u, o.s * th), L);
     return G.add(o.at === 'S' ? a : b, w);
   },
+  /** III.1 : centre d'un cercle. */
+  centerOf([C]) { return C.kind === 'circle' ? C.c : null; },
+  /** III.17 : point de contact de la tangente menée de p (hors du cercle). */
+  tangentPt([p, C], o) {
+    const d = G.dist(p, C.c);
+    if (C.kind !== 'circle' || d <= C.r + 1e-9) return null;
+    const u = G.norm(G.sub(p, C.c));
+    return G.add(C.c, G.mul(G.rotate(u, o.s * Math.acos(C.r / d)), C.r));
+  },
+  /** Direction de la tangente en un point du cercle. */
+  tanDir([p, C]) {
+    if (C.kind !== 'circle') return null;
+    const u = G.norm(G.sub(p, C.c));
+    return u && G.add(p, G.mul(G.rot90(u), LEN));
+  },
   angDir([b, a, c, p, q], o) {
     const th = G.angleAt(b, a, c);
     const u = G.norm(G.sub(q, p));
@@ -304,6 +319,10 @@ export function sceneFromGiven(given) {
   for (const L of given.lines || []) {
     S.add({ id: 'g' + L.p + L.q, type: 'line', given: true, color: L.c, def: { p: 'g' + L.p, q: 'g' + L.q, ext: L.ext || [false, false] } });
   }
+  for (const Cc of given.circles || []) {
+    S.add({ id: 'gc' + Cc.c, type: 'circle', given: true, color: Cc.color || 'k', def: { k: 'cp', c: 'g' + Cc.c, p: 'g' + Cc.p } });
+  }
+  for (const name of given.hidden || []) S.get('g' + name).hidden = true;
   for (const [name, [l, t]] of Object.entries(given.on || {})) {
     S.add({ id: 'g' + name, type: 'point', name, given: true, def: { k: 'on', of: 'g' + l, t } });
   }

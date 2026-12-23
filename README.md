@@ -7,7 +7,9 @@ livre après livre :
   de Pythagore** (I.47) et à sa **réciproque** (I.48) ;
 - **Livre II** (14 propositions) : l’« algèbre géométrique », où les produits
   sont des rectangles et les carrés des carrés, jusqu’à la section dorée
-  (II.11) et la quadrature d’une figure rectiligne (II.14).
+  (II.11) et la quadrature d’une figure rectiligne (II.14) ;
+- **Livre III** (37 propositions) : le cercle — centre, cordes, tangentes,
+  angles inscrits, segments semblables, puissance d’un point (III.35–37).
  La direction artistique
 reprend l’édition d’Oliver Byrne (1847). Les figures sont faites de traits
 épais rouges, jaunes, bleus et noirs, et les démonstrations s’écrivent avec des
@@ -38,7 +40,7 @@ demandée avec les seuls instruments d’Euclide.
   compas qui garde son ouverture (I.2), bissectrice (I.9), milieu (I.10),
   perpendiculaire (I.12), report d’angle (I.23), parallèle (I.31),
   parallélogramme égal à un triangle (I.42), application sur une droite (I.44),
-  carré (I.46).
+  carré (I.46), centre d’un cercle (III.1), tangente (III.17).
 - La construction est vérifiée une seconde fois après avoir déplacé un peu les
   données. Une figure tracée « à l’œil » est donc refusée.
 - Coups comptés et comparés à Euclide, indices progressifs, annulation, zoom
@@ -81,7 +83,7 @@ Progression et étoiles sont enregistrées dans le navigateur (`localStorage`). 
 | `js/proof.js` | déroulé d’une démonstration |
 | `js/game.js`, `js/main.js` | écrans, sommaire, progression |
 | `js/data/levels.js`, `levels2.js` | **les niveaux** du Livre I (données) |
-| `js/data/book2.js` | les niveaux du Livre II |
+| `js/data/book2.js`, `book3.js` | les niveaux des livres II et III |
 | `js/data/reasons.js` | définitions, postulats, notions communes, énoncés |
 
 ### Ajouter une proposition
@@ -96,7 +98,8 @@ Tout se passe dans `js/data/levels.js` (ou `levels2.js`).
   `[?id:leurre1,leurre2]` crée une case à remplir, et `[R]` / `[2R]` affichent
   un ou deux angles droits. Pour le Livre II, `Q(droite)` est le carré d’une
   droite et `Rc(d1, d2)` le rectangle compris sous deux droites : ils
-  n’ont pas de tracé propre et se dessinent en pictogrammes. Une étape `absurd: true` est faite sous une
+  n’ont pas de tracé propre et se dessinent en pictogrammes. Pour le Livre III,
+  `Ar(centre, début, fin)` est un arc, parcouru dans le sens direct. Une étape `absurd: true` est faite sous une
   supposition que la démonstration réfute.
 
 ## Tests

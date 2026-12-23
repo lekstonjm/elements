@@ -169,10 +169,39 @@ export const TOOLS = {
       return true;
     },
   },
+  center: {
+    name: 'Centre', ref: 'Prop. III.1', unlock: 'III.1',
+    picks: ['circle'],
+    prompts: ['Le cercle dont tu cherches le centre.'],
+    apply(S, vals, [c]) {
+      return !!S.addPoint({ type: 'point', def: { k: 'fn', fn: 'centerOf', args: [c.id] } }, vals);
+    },
+  },
+  tangent: {
+    name: 'Tangente', ref: 'Prop. III.17', unlock: 'III.17',
+    picks: ['pt', 'circle', 'side'],
+    prompts: ['Le point d’où part la tangente.', 'Le cercle à toucher.', 'Laquelle des deux ? Clique de ce côté.'],
+    apply(S, vals, [p, c, pos], pen) {
+      const pv = vals.get(p), cv = vals.get(c.id);
+      if (!pv || !cv) return false;
+      const d = G.dist(pv, cv.c);
+      if (Math.abs(d - cv.r) < 1e-6) {
+        const h = S.add({ type: 'point', hidden: true, def: { k: 'fn', fn: 'tanDir', args: [p, c.id] } });
+        S.add(seg(p, h, pen, [true, true]));
+        return true;
+      }
+      if (d < cv.r) return false;
+      const s = side(pv, cv.c, pos);
+      const t = S.addPoint({ type: 'point', def: { k: 'fn', fn: 'tangentPt', args: [p, c.id], o: { s } } }, vals);
+      if (!t) return false;
+      S.add(seg(p, t, pen, [false, true]));
+      return true;
+    },
+  },
 };
 
 export const BASE_TOOLS = ['point', 'segment', 'produce', 'circle'];
-export const TOOL_ORDER = ['point', 'segment', 'produce', 'circle', 'eqtri', 'compass', 'bisect', 'mid', 'perp', 'angle', 'parallel', 'p42', 'app44', 'square'];
+export const TOOL_ORDER = ['point', 'segment', 'produce', 'circle', 'eqtri', 'compass', 'bisect', 'mid', 'perp', 'angle', 'parallel', 'p42', 'app44', 'square', 'center', 'tangent'];
 
 /** Icônes (contenu SVG dans une boîte 24×24). */
 export const ICONS = {
@@ -189,5 +218,7 @@ export const ICONS = {
   parallel: '<line x1="3" y1="8" x2="21" y2="8" stroke="currentColor" stroke-width="2.2"/><line x1="3" y1="16" x2="21" y2="16" stroke="currentColor" stroke-width="2.2"/>',
   p42: '<path d="M7 6 H21 L17 18 H3 Z" fill="none" stroke="currentColor" stroke-width="2.2"/>',
   app44: '<path d="M3 18 H13" stroke="currentColor" stroke-width="3"/><path d="M3 18 L8 7 H18 L13 18" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  center: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8 V16 M8 12 H16" stroke="currentColor" stroke-width="2.2"/>',
+  tangent: '<circle cx="11" cy="13" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="2" y1="6" x2="22" y2="6" stroke="currentColor" stroke-width="2.4"/>',
   square: '<rect x="5" y="5" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"/>',
 };

@@ -260,7 +260,7 @@ export class ProofPlayer {
       const kind = {
         seg: 'touche sur la figure la droite qui remplace le « ? »', ang: 'touche sur la figure l’angle qui remplace le « ? »',
         poly: 'touche sur la figure la figure qui remplace le « ? »', sq: 'touche sur la figure la droite dont le carré remplace le « ? »',
-        rect: 'touche sur la figure une des droites qui comprennent le rectangle',
+        rect: 'touche sur la figure une des droites qui comprennent le rectangle', arc: 'touche sur la figure l’arc qui remplace le « ? »',
       }[this.fig.elems[this.blank.blank].t];
       h += `<p class="ask"><span class="num">1</span> Complète : ${kind}.</p>` +
         `<p class="small">${this.sel ? (this.selCount > 1 ? 'Plusieurs morceaux se superposent ici : touche encore au même endroit pour passer au suivant.' : 'Vérifie le morceau choisi, puis valide.') : 'Rien n’est choisi pour l’instant.'}</p>` +

@@ -111,10 +111,58 @@ export const PROPS2 = [null,
   'Construire un carré égal à une figure rectiligne donnée.',
 ];
 
+// ----------------------------------------------------------- Livre III --
+export const DEFINITIONS3 = {
+  IIID1: 'Les cercles égaux sont ceux dont les diamètres sont égaux, ou dont les droites menées des centres sont égales.',
+  IIID2: 'Une droite est dite toucher un cercle lorsque, le rencontrant et prolongée, elle ne le coupe pas.',
+  IIID11: 'Les segments de cercles semblables sont ceux qui comprennent des angles égaux, ou dans lesquels les angles sont égaux entre eux.',
+};
+
+export const PROPS3 = [null,
+  'Trouver le centre d’un cercle donné.',
+  'Si l’on prend deux points quelconques dans la circonférence d’un cercle, la droite qui joint ces deux points tombera dans l’intérieur du cercle.',
+  'Si dans un cercle une droite menée par le centre coupe en deux parties égales une droite non menée par le centre, elle la coupe à angles droits ; et si elle la coupe à angles droits, elle la coupe en deux parties égales.',
+  'Si dans un cercle deux droites non menées par le centre se coupent, elles ne se coupent pas mutuellement en deux parties égales.',
+  'Si deux cercles se coupent, ils n’ont pas le même centre.',
+  'Si deux cercles se touchent intérieurement, ils n’ont pas le même centre.',
+  'Si sur le diamètre d’un cercle on prend un point qui ne soit pas le centre, et que de ce point on mène des droites à la circonférence, la plus grande sera celle qui passe par le centre, la plus petite le reste du diamètre ; et des autres, la plus voisine de celle qui passe par le centre est toujours plus grande que la plus éloignée.',
+  'Si hors d’un cercle on prend un point, et que de ce point on mène des droites à la circonférence, de celles qui tombent sur la circonférence concave, la plus grande est celle qui passe par le centre ; de celles qui tombent sur la circonférence convexe, la plus petite est celle qui, prolongée, passerait par le centre.',
+  'Si dans un cercle on prend un point, et que de ce point on mène à la circonférence plus de deux droites égales, ce point sera le centre du cercle.',
+  'Un cercle ne coupe pas un cercle en plus de deux points.',
+  'Si deux cercles se touchent intérieurement, la droite qui joint leurs centres, étant prolongée, tombera sur le point de contact.',
+  'Si deux cercles se touchent extérieurement, la droite qui joint leurs centres passera par le point de contact.',
+  'Un cercle ne touche pas un cercle en plus d’un point, soit intérieurement, soit extérieurement.',
+  'Dans un cercle, les droites égales sont également éloignées du centre ; et celles qui sont également éloignées du centre sont égales entre elles.',
+  'Dans un cercle, la plus grande droite est le diamètre ; et des autres, la plus voisine du centre est toujours plus grande que la plus éloignée.',
+  'La droite menée perpendiculairement au diamètre, par son extrémité, tombe hors du cercle : elle le touche.',
+  'D’un point donné, mener une droite qui touche un cercle donné.',
+  'Si une droite touche un cercle, la droite menée du centre au point de contact sera perpendiculaire à la tangente.',
+  'Si une droite touche un cercle, et que du point de contact on élève une perpendiculaire sur la tangente, le centre du cercle sera dans cette perpendiculaire.',
+  'Dans un cercle, l’angle au centre est double de l’angle à la circonférence, lorsque ces angles ont pour base le même arc.',
+  'Dans un cercle, les angles qui sont dans le même segment sont égaux entre eux.',
+  'Les angles opposés des quadrilatères inscrits dans un cercle sont égaux à deux droits.',
+  'Sur la même droite et du même côté, on ne peut construire deux segments de cercles semblables et inégaux.',
+  'Les segments de cercles semblables construits sur des droites égales sont égaux entre eux.',
+  'Un segment de cercle étant donné, décrire le cercle dont il est le segment.',
+  'Dans les cercles égaux, les angles égaux, qu’ils soient au centre ou à la circonférence, s’appuient sur des arcs égaux.',
+  'Dans les cercles égaux, les angles qui s’appuient sur des arcs égaux sont égaux entre eux, qu’ils soient au centre ou à la circonférence.',
+  'Dans les cercles égaux, les droites égales retranchent des arcs égaux, le plus grand égal au plus grand, le plus petit au plus petit.',
+  'Dans les cercles égaux, les arcs égaux sont sous-tendus par des droites égales.',
+  'Couper en deux parties égales un arc donné.',
+  'Dans un cercle, l’angle dans le demi-cercle est droit ; l’angle dans le plus grand segment est plus petit qu’un droit, et l’angle dans le plus petit segment est plus grand qu’un droit.',
+  'Si une droite touche un cercle, et que du point de contact on mène une droite qui coupe le cercle, les angles qu’elle fait avec la tangente sont égaux aux angles dans les segments alternes.',
+  'Sur une droite donnée, décrire un segment de cercle qui comprenne un angle égal à un angle rectiligne donné.',
+  'D’un cercle donné, retrancher un segment qui comprenne un angle égal à un angle rectiligne donné.',
+  'Si dans un cercle deux droites se coupent, le rectangle compris sous les segments de l’une est égal au rectangle compris sous les segments de l’autre.',
+  'Si hors d’un cercle on prend un point, et que de ce point on mène deux droites, dont l’une coupe le cercle et l’autre le touche, le rectangle compris sous la sécante entière et sa partie extérieure sera égal au carré de la tangente.',
+  'Si hors d’un cercle on prend un point, et que de ce point on mène deux droites, dont l’une coupe le cercle et l’autre le rencontre, et si le rectangle compris sous la sécante entière et sa partie extérieure est égal au carré de la seconde, celle-ci touchera le cercle.',
+];
+
 /** Les livres : énoncés et définitions propres. */
 export const BOOKS = {
   1: { props: PROPS, defs: DEFINITIONS, title: 'Les triangles, les parallèles et les parallélogrammes' },
   2: { props: PROPS2, defs: DEFINITIONS2, title: 'Les rectangles et les carrés : l’algèbre des figures' },
+  3: { props: PROPS3, defs: DEFINITIONS3, title: 'Le cercle : cordes, tangentes et angles inscrits' },
 };
 
 /** Énoncé d'une proposition. */
@@ -126,7 +174,11 @@ export const ordOf = (book, n) => book * 100 + n;
 /** Toutes les raisons citables : id → { label, text, family, ord }. */
 export const REASONS = {};
 for (const [k, t] of Object.entries(DEFINITIONS)) REASONS[k] = { label: 'Déf. ' + k.slice(1), text: t, family: 'def', book: 1, ord: 100 };
-for (const [k, t] of Object.entries(DEFINITIONS2)) REASONS[k] = { label: 'Déf. II.' + k.slice(3), text: t, family: 'def', book: 2, ord: 200 };
+for (const [b, B] of Object.entries(BOOKS)) {
+  if (b === '1') continue;
+  const R = ROMAN[b];
+  for (const [k, t] of Object.entries(B.defs)) REASONS[k] = { label: 'Déf. ' + R + '.' + k.slice(R.length + 1), text: t, family: 'def', book: +b, ord: +b * 100 };
+}
 for (const [k, t] of Object.entries(POSTULATES)) REASONS[k] = { label: 'Post. ' + k.slice(1), text: t, family: 'post' };
 for (const [k, t] of Object.entries(NOTIONS)) {
   const label = { TOUT: 'N.C. (le tout)', DBL: 'N.C. (doubles)', MOIT: 'N.C. (moitiés)' }[k] || 'N.C. ' + k.slice(2);

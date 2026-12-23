@@ -133,6 +133,10 @@ export class Board {
       return c ? { line: c.id, t: G.distToLine(vals.get(c.id), pos).t, p: pos } : { p: pos };
     }
     if (kind === 'side') return { p: pos };
+    if (kind === 'circle') {
+      const c = nearCurves(this.scene, vals, pos, this.tol(14)).find((x) => this.scene.get(x.id).type === 'circle');
+      return c ? { circle: c.id, p: pos } : { p: pos };
+    }
     const pt = nearestPoint(this.scene, vals, pos, this.tol(16));
     if (pt) return { pt, p: vals.get(pt) };
     const near = nearCurves(this.scene, vals, pos, this.tol(12));
@@ -188,6 +192,10 @@ export class Board {
       this.picks.push({ id: s.line, t: s.t });
     } else if (kind === 'side') {
       this.picks.push(pos);
+    } else if (kind === 'circle') {
+      const s = this.snap(pos);
+      if (!s.circle) return;
+      this.picks.push({ id: s.circle });
     }
     const t = TOOLS[this.tool];
     if (this.picks.length === t.picks.length) {
@@ -247,6 +255,10 @@ export class Board {
         const c = G.clipLine(g, this.box);
         if (c) h('line', { x1: c[0].x, y1: c[0].y, x2: c[1].x, y2: c[1].y, class: 'snap-line' }, L);
       }
+    }
+    if (kind === 'circle' && s.circle) {
+      const g = vals.get(s.circle);
+      h('circle', { cx: g.c.x, cy: g.c.y, r: g.r, fill: 'none', class: 'snap-line' }, L);
     }
     const p = s.p;
     if (t === 'segment' && n === 1) line(P(0), p);
