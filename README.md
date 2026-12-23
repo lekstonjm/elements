@@ -9,8 +9,12 @@ livre après livre :
   sont des rectangles et les carrés des carrés, jusqu’à la section dorée
   (II.11) et la quadrature d’une figure rectiligne (II.14) ;
 - **Livre III** (37 propositions) : le cercle — centre, cordes, tangentes,
-  angles inscrits, segments semblables, puissance d’un point (III.35–37).
- La direction artistique
+  angles inscrits, segments semblables, puissance d’un point (III.35–37) ;
+- **Livre IV** (16 problèmes) : les figures inscrites et circonscrites — cercle
+  inscrit et circonscrit, carré, triangle d’or (IV.10), pentagone, hexagone et
+  pentédécagone.
+
+La direction artistique
 reprend l’édition d’Oliver Byrne (1847). Les figures sont faites de traits
 épais rouges, jaunes, bleus et noirs, et les démonstrations s’écrivent avec des
 **pictogrammes tirés de la figure** au lieu de lettres.
@@ -40,7 +44,8 @@ demandée avec les seuls instruments d’Euclide.
   compas qui garde son ouverture (I.2), bissectrice (I.9), milieu (I.10),
   perpendiculaire (I.12), report d’angle (I.23), parallèle (I.31),
   parallélogramme égal à un triangle (I.42), application sur une droite (I.44),
-  carré (I.46), centre d’un cercle (III.1), tangente (III.17).
+  carré (I.46), centre d’un cercle (III.1), tangente (III.17), cercles inscrit
+  et circonscrit (IV.4, IV.5), pentagone (IV.11).
 - La construction est vérifiée une seconde fois après avoir déplacé un peu les
   données. Une figure tracée « à l’œil » est donc refusée.
 - Coups comptés et comparés à Euclide, indices progressifs, annulation, zoom
@@ -83,7 +88,7 @@ Progression et étoiles sont enregistrées dans le navigateur (`localStorage`). 
 | `js/proof.js` | déroulé d’une démonstration |
 | `js/game.js`, `js/main.js` | écrans, sommaire, progression |
 | `js/data/levels.js`, `levels2.js` | **les niveaux** du Livre I (données) |
-| `js/data/book2.js`, `book3.js` | les niveaux des livres II et III |
+| `js/data/book2.js`, `book3.js`, `book4.js` | les niveaux des livres II, III et IV |
 | `js/data/reasons.js` | définitions, postulats, notions communes, énoncés |
 
 ### Ajouter une proposition

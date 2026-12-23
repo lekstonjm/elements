@@ -87,7 +87,7 @@ function home() {
         <p class="sub">où l’on emploie des figures et des couleurs<br>au lieu de lettres, pour la plus grande facilité des apprenants.</p>
         <p class="after">Livres ${Object.keys(BOOKS).map((b) => ROMAN[b]).join(', ')} — d’après l’édition d’Oliver Byrne, Londres, 1847</p>
         <div class="rule"><i style="background:${COLORS.r}"></i><i style="background:${COLORS.y}"></i><i style="background:${COLORS.b}"></i></div>
-        <p class="intro">Construis les figures avec la règle et le compas d’Euclide, puis démontre les théorèmes en assemblant, comme Byrne, des morceaux colorés de la figure. Chaque problème résolu te donne un nouvel instrument ; chaque théorème démontré devient une raison que tu pourras citer. Le premier livre mène au théorème de Pythagore (I.47) ; le second en tire une algèbre faite de rectangles et de carrés.</p>
+        <p class="intro">Construis les figures avec la règle et le compas d’Euclide, puis démontre les théorèmes en assemblant, comme Byrne, des morceaux colorés de la figure. Chaque problème résolu te donne un nouvel instrument ; chaque théorème démontré devient une raison que tu pourras citer. Le premier livre mène au théorème de Pythagore (I.47) ; le second en tire une algèbre faite de rectangles et de carrés ; le troisième étudie le cercle, et le quatrième y inscrit les polygones réguliers, jusqu’au pentagone et au quindécagone.</p>
         <p class="progress">${done} / ${total} propositions démontrées</p>
         <div class="actions">
           <a class="btn primary" href="#/p/${(LEVELS.find((l) => !store.solved[l.id] && store.playable(l)) || LEVELS[0]).id}">${done ? 'Continuer' : 'Commencer'}</a>

@@ -65,6 +65,32 @@ export const FNS = {
     const u = G.norm(G.sub(p, C.c));
     return u && G.add(p, G.mul(G.rot90(u), LEN));
   },
+  /** IV.4 : centre du cercle inscrit dans le triangle abc. */
+  inC([a, b, c]) {
+    const la = G.dist(b, c), lb = G.dist(a, c), lc = G.dist(a, b), s = la + lb + lc;
+    if (Math.abs(G.cross(G.sub(b, a), G.sub(c, a))) < 1e-6) return null;
+    return G.V((la * a.x + lb * b.x + lc * c.x) / s, (la * a.y + lb * b.y + lc * c.y) / s);
+  },
+  /** Pied de la perpendiculaire menée du centre inscrit sur ab. */
+  inFoot([a, b, c]) {
+    const i = FNS.inC([a, b, c]);
+    if (!i) return null;
+    const L = { a, b };
+    return G.linePoint(L, G.projectT(L, i));
+  },
+  /** IV.5 : centre du cercle circonscrit au triangle abc. */
+  circumC([a, b, c]) {
+    const d = 2 * G.cross(G.sub(b, a), G.sub(c, a));
+    if (Math.abs(d) < 1e-6) return null;
+    const B = G.sub(b, a), C = G.sub(c, a), b2 = G.dot(B, B), c2 = G.dot(C, C);
+    return G.add(a, G.V((C.y * b2 - B.y * c2) / d, (B.x * c2 - C.x * b2) / d));
+  },
+  /** IV.11 : k-ième sommet du polygone régulier à n côtés inscrit, le premier vers p. */
+  polyV([C, p], o) {
+    if (C.kind !== 'circle') return null;
+    const u = G.norm(G.sub(p, C.c));
+    return u && G.add(C.c, G.mul(G.rotate(u, (2 * Math.PI * o.k) / o.n), C.r));
+  },
   angDir([b, a, c, p, q], o) {
     const th = G.angleAt(b, a, c);
     const u = G.norm(G.sub(q, p));
@@ -244,7 +270,7 @@ export function checkGoal(scene, goal, trials = 4, rnd = Math.random) {
   for (let k = 0; k < trials; k++) {
     const off = {};
     for (const o of scene.objs) {
-      if (o.given && o.type === 'point' && o.def.k === 'fixed') {
+      if (o.given && !o.still && o.type === 'point' && o.def.k === 'fixed') {
         off[o.id] = G.V((rnd() - 0.5) * 24, (rnd() - 0.5) * 24);
       }
     }
@@ -323,6 +349,8 @@ export function sceneFromGiven(given) {
     S.add({ id: 'gc' + Cc.c, type: 'circle', given: true, color: Cc.color || 'k', def: { k: 'cp', c: 'g' + Cc.c, p: 'g' + Cc.p } });
   }
   for (const name of given.hidden || []) S.get('g' + name).hidden = true;
+  // Données qui ne bougent pas pendant la vérification (une figure régulière, par exemple).
+  for (const name of given.still || []) S.get('g' + name).still = true;
   for (const [name, [l, t]] of Object.entries(given.on || {})) {
     S.add({ id: 'g' + name, type: 'point', name, given: true, def: { k: 'on', of: 'g' + l, t } });
   }

@@ -198,10 +198,50 @@ export const TOOLS = {
       return true;
     },
   },
+  incircle: {
+    name: 'Cercle inscrit', ref: 'Prop. IV.4', unlock: 'IV.4',
+    picks: ['pt', 'pt', 'pt'],
+    prompts: ['Premier sommet du triangle.', 'Deuxième sommet.', 'Troisième sommet.'],
+    apply(S, vals, [a, b, c], pen) {
+      if (new Set([a, b, c]).size < 3) return false;
+      const i = S.addPoint({ type: 'point', def: { k: 'fn', fn: 'inC', args: [a, b, c] } }, vals);
+      if (!i) return false;
+      const f = S.add({ type: 'point', hidden: true, def: { k: 'fn', fn: 'inFoot', args: [a, b, c] } });
+      S.add({ type: 'circle', def: { k: 'cp', c: i, p: f }, color: pen });
+      return true;
+    },
+  },
+  circum: {
+    name: 'Cercle circonscrit', ref: 'Prop. IV.5', unlock: 'IV.5',
+    picks: ['pt', 'pt', 'pt'],
+    prompts: ['Premier sommet du triangle.', 'Deuxième sommet.', 'Troisième sommet.'],
+    apply(S, vals, [a, b, c], pen) {
+      if (new Set([a, b, c]).size < 3) return false;
+      const o = S.addPoint({ type: 'point', def: { k: 'fn', fn: 'circumC', args: [a, b, c] } }, vals);
+      if (!o) return false;
+      S.add({ type: 'circle', def: { k: 'cp', c: o, p: a }, color: pen });
+      return true;
+    },
+  },
+  pentagon: {
+    name: 'Pentagone', ref: 'Prop. IV.11', unlock: 'IV.11',
+    picks: ['circle', 'pt'],
+    prompts: ['Le cercle dans lequel inscrire le pentagone.', 'Vers où placer le premier sommet ? Clique de ce côté.'],
+    apply(S, vals, [c, p], pen) {
+      const v = [];
+      for (let k = 0; k < 5; k++) {
+        const id = S.addPoint({ type: 'point', def: { k: 'fn', fn: 'polyV', args: [c.id, p], o: { n: 5, k } } }, vals);
+        if (!id) return false;
+        v.push(id);
+      }
+      for (let k = 0; k < 5; k++) S.add(seg(v[k], v[(k + 1) % 5], pen));
+      return true;
+    },
+  },
 };
 
 export const BASE_TOOLS = ['point', 'segment', 'produce', 'circle'];
-export const TOOL_ORDER = ['point', 'segment', 'produce', 'circle', 'eqtri', 'compass', 'bisect', 'mid', 'perp', 'angle', 'parallel', 'p42', 'app44', 'square', 'center', 'tangent'];
+export const TOOL_ORDER = ['point', 'segment', 'produce', 'circle', 'eqtri', 'compass', 'bisect', 'mid', 'perp', 'angle', 'parallel', 'p42', 'app44', 'square', 'center', 'tangent', 'incircle', 'circum', 'pentagon'];
 
 /** Icônes (contenu SVG dans une boîte 24×24). */
 export const ICONS = {
@@ -220,5 +260,8 @@ export const ICONS = {
   app44: '<path d="M3 18 H13" stroke="currentColor" stroke-width="3"/><path d="M3 18 L8 7 H18 L13 18" fill="none" stroke="currentColor" stroke-width="1.8"/>',
   center: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8 V16 M8 12 H16" stroke="currentColor" stroke-width="2.2"/>',
   tangent: '<circle cx="11" cy="13" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="2" y1="6" x2="22" y2="6" stroke="currentColor" stroke-width="2.4"/>',
+  incircle: '<path d="M3 20 L21 20 L12 4 Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="14.6" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  circum: '<circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 16.7 L20 16.7 L12 2.5 Z" fill="none" stroke="currentColor" stroke-width="2"/>',
+  pentagon: '<path d="M12 3 L20.6 9.2 L17.3 19.3 L6.7 19.3 L3.4 9.2 Z" fill="none" stroke="currentColor" stroke-width="2.2"/>',
   square: '<rect x="5" y="5" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"/>',
 };

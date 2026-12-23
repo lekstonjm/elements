@@ -161,11 +161,42 @@ export const PROPS3 = [null,
   'Si hors d’un cercle on prend un point, et que de ce point on mène deux droites, dont l’une coupe le cercle et l’autre le rencontre, et si le rectangle compris sous la sécante entière et sa partie extérieure est égal au carré de la seconde, celle-ci touchera le cercle.',
 ];
 
+// ------------------------------------------------------------ Livre IV --
+export const DEFINITIONS4 = {
+  IVD1: 'Une figure rectiligne est dite inscrite dans une figure rectiligne, lorsque chacun des angles de la figure inscrite touche chacun des côtés de celle dans laquelle elle est inscrite.',
+  IVD2: 'Une figure est dite circonscrite à une figure, lorsque chacun des côtés de la figure circonscrite touche chacun des angles de celle autour de laquelle elle est circonscrite.',
+  IVD3: 'Une figure rectiligne est dite inscrite dans un cercle, lorsque chacun de ses angles touche la circonférence du cercle.',
+  IVD4: 'Une figure rectiligne est dite circonscrite à un cercle, lorsque chacun de ses côtés touche la circonférence du cercle.',
+  IVD5: 'Un cercle est dit inscrit dans une figure, lorsque la circonférence du cercle touche chacun des côtés de la figure.',
+  IVD6: 'Un cercle est dit circonscrit à une figure, lorsque la circonférence du cercle passe par chacun des sommets de la figure.',
+  IVD7: 'Une droite est dite adaptée dans un cercle, lorsque ses extrémités sont sur la circonférence du cercle.',
+};
+
+export const PROPS4 = [null,
+  'Dans un cercle donné, adapter une droite égale à une droite donnée, qui ne soit pas plus grande que le diamètre.',
+  'Dans un cercle donné, inscrire un triangle équiangle à un triangle donné.',
+  'Autour d’un cercle donné, circonscrire un triangle équiangle à un triangle donné.',
+  'Dans un triangle donné, inscrire un cercle.',
+  'Autour d’un triangle donné, circonscrire un cercle.',
+  'Dans un cercle donné, inscrire un carré.',
+  'Autour d’un cercle donné, circonscrire un carré.',
+  'Dans un carré donné, inscrire un cercle.',
+  'Autour d’un carré donné, circonscrire un cercle.',
+  'Construire un triangle isocèle qui ait chacun des angles à la base double de l’angle restant.',
+  'Dans un cercle donné, inscrire un pentagone équilatéral et équiangle.',
+  'Autour d’un cercle donné, circonscrire un pentagone équilatéral et équiangle.',
+  'Dans un pentagone donné, équilatéral et équiangle, inscrire un cercle.',
+  'Autour d’un pentagone donné, équilatéral et équiangle, circonscrire un cercle.',
+  'Dans un cercle donné, inscrire un hexagone équilatéral et équiangle.',
+  'Dans un cercle donné, inscrire un pentédécagone équilatéral et équiangle.',
+];
+
 /** Les livres : énoncés et définitions propres. */
 export const BOOKS = {
   1: { props: PROPS, defs: DEFINITIONS, title: 'Les triangles, les parallèles et les parallélogrammes' },
   2: { props: PROPS2, defs: DEFINITIONS2, title: 'Les rectangles et les carrés : l’algèbre des figures' },
   3: { props: PROPS3, defs: DEFINITIONS3, title: 'Le cercle : cordes, tangentes et angles inscrits' },
+  4: { props: PROPS4, defs: DEFINITIONS4, title: 'Les polygones inscrits et circonscrits' },
 };
 
 /** Énoncé d'une proposition. */

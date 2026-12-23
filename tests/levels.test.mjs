@@ -265,6 +265,142 @@ const SOLUTIONS = {
     t.use('angle', [t.id('S1'), t.id('V'), t.id('S2'), B, q, { x: 420, y: 300 }]); const ray = t.lastLine();
     t.inter(ray, 'gcO', (ps) => ps.sort((p, u) => u.y - p.y)[0]);
   },
+  'IV.1'(t) {
+    const A = t.pt({ x: 400, y: 120 });
+    t.use('compass', [t.id('D'), t.id('E'), A]);
+    const E = t.inter(t.lastCircle(), 'gcO');
+    t.use('segment', [A, E]);
+  },
+  'IV.2'(t) {
+    const A = t.pt({ x: 300, y: 140 });
+    t.use('tangent', [A, { id: 'gcO' }, { x: 300, y: 100 }]);
+    const qr = t.pt({ x: 400, y: 140 }), ql = t.pt({ x: 200, y: 140 });
+    t.use('angle', [t.id('D'), t.id('E'), t.id('F'), A, qr, { x: 400, y: 300 }]);
+    const far = (ps) => ps.sort((p, q) => q.y - p.y)[0];
+    const C = t.inter(t.lastLine(), 'gcO', far);
+    t.use('angle', [t.id('D'), t.id('F'), t.id('E'), A, ql, { x: 200, y: 300 }]);
+    const B = t.inter(t.lastLine(), 'gcO', far);
+    t.use('segment', [B, C]);
+  },
+  'IV.3'(t) {
+    const K = t.id('K'), A = t.pt({ x: 300, y: 450 });
+    t.use('segment', [K, A]);
+    t.use('angle', [t.id('D'), t.id('E'), t.id('G'), K, A, { x: 200, y: 330 }]);
+    const B = t.inter(t.lastLine(), 'gcK');
+    t.use('angle', [t.id('D'), t.id('F'), t.id('H'), K, A, { x: 400, y: 330 }]);
+    const C = t.inter(t.lastLine(), 'gcK');
+    for (const p of [A, B, C]) t.use('tangent', [p, { id: 'gcK' }, { x: 0, y: 0 }]);
+  },
+  'IV.4'(t) {
+    const A = t.id('A'), B = t.id('B'), C = t.id('C');
+    t.use('bisect', [C, A, B]); const b1 = t.lastLine();
+    t.use('bisect', [A, B, C]); const b2 = t.lastLine();
+    const D = t.inter(b1, b2);
+    t.use('perp', [{ id: 'gAB', t: 0.5 }, D]);
+    const E = t.inter(t.lastLine(), 'gAB');
+    t.use('circle', [D, E]);
+  },
+  'IV.5'(t) {
+    const A = t.id('A'), B = t.id('B'), C = t.id('C');
+    t.use('mid', [A, B]); t.use('perp', [{ id: 'gAB', t: 0.5 }, t.lastPoint()]); const p1 = t.lastLine();
+    t.use('mid', [C, A]); t.use('perp', [{ id: 'gCA', t: 0.5 }, t.lastPoint()]); const p2 = t.lastLine();
+    t.use('circle', [t.inter(p1, p2), A]);
+  },
+  'IV.6'(t) {
+    const O = t.id('O'), A = t.pt({ x: 450, y: 120 });
+    t.use('segment', [A, O]);
+    t.use('perp', [{ id: t.lastLine(), t: 0.5 }, O]);
+    const B = t.inter(t.lastLine(), 'gcO', (ps) => ps.sort((p, q) => q.x - p.x)[0]);
+    t.use('square', [A, B, { x: 450, y: 320 }]);
+    t.use('segment', [A, B]);
+  },
+  'IV.7'(t) {
+    const O = t.id('O'), A = t.pt({ x: 450, y: 140 });
+    t.use('segment', [A, O]); const d1 = t.lastLine();
+    t.use('produce', [{ id: d1, t: 1 }]);
+    const C = t.inter(d1, 'gcO', (ps) => ps.sort((p, q) => q.y - p.y)[0]);
+    t.use('perp', [{ id: d1, t: 0.5 }, O]); const d2 = t.lastLine();
+    const B = t.inter(d2, 'gcO', (ps) => ps.sort((p, q) => q.x - p.x)[0]);
+    const D = t.inter(d2, 'gcO', (ps) => ps.sort((p, q) => p.x - q.x)[0]);
+    for (const p of [A, B, C, D]) t.use('tangent', [p, { id: 'gcO' }, { x: 0, y: 0 }]);
+  },
+  'IV.8'(t) {
+    t.use('segment', [t.id('A'), t.id('C')]); const d1 = t.lastLine();
+    t.use('segment', [t.id('B'), t.id('D')]); const d2 = t.lastLine();
+    const F = t.inter(d1, d2);
+    t.use('mid', [t.id('A'), t.id('B')]);
+    t.use('circle', [F, t.lastPoint()]);
+  },
+  'IV.9'(t) {
+    t.use('circum', [t.id('A'), t.id('B'), t.id('C')]);
+  },
+  'IV.10'(t) {
+    const A = t.id('A'), B = t.id('B');
+    t.use('mid', [A, B]); const M = t.lastPoint();
+    t.use('perp', [{ id: 'gAB', t: 0.5 }, B]); const pl = t.lastLine();
+    t.use('compass', [B, M, B]);
+    const E = t.inter(pl, t.lastCircle(), (ps) => ps.sort((p, q) => p.y - q.y)[0]);
+    t.use('segment', [A, E]); const ae = t.lastLine();
+    t.use('circle', [E, B]);
+    const F = t.inter(ae, t.lastCircle());
+    t.use('circle', [A, B]); const big = t.lastCircle();
+    t.use('compass', [A, F, B]);
+    const D = t.inter(big, t.lastCircle(), (ps) => ps.sort((p, q) => p.y - q.y)[0]);
+    t.use('segment', [B, D]); t.use('segment', [A, D]);
+  },
+  'IV.11'(t) {
+    const O = t.id('O'), c = { x: 350, y: 330 };
+    const V = (k) => ({ x: c.x + 200 * Math.sin((2 * Math.PI * k) / 5), y: c.y - 200 * Math.cos((2 * Math.PI * k) / 5) });
+    const A = t.pt(V(0));
+    t.use('segment', [O, A]);
+    const g = [t.id('F'), t.id('G'), t.id('H')];
+    const ray = (from, k) => { t.use('angle', [...g, O, from, V(k)]); return t.inter(t.lastLine(), 'gcO'); };
+    const B = ray(A, 1), E = ray(A, 4), C = ray(B, 2), D = ray(E, 3);
+    const P = [A, B, C, D, E];
+    P.forEach((p, i) => t.use('segment', [p, P[(i + 1) % 5]]));
+  },
+  'IV.12'(t) {
+    const c = { x: 450, y: 330 };
+    const A = t.pt({ x: 450, y: 160 });
+    t.use('pentagon', [{ id: 'gcO' }, A]);
+    for (let k = 0; k < 5; k++) {
+      const p = t.pt({ x: c.x + 170 * Math.sin((2 * Math.PI * k) / 5), y: c.y - 170 * Math.cos((2 * Math.PI * k) / 5) });
+      t.use('tangent', [p, { id: 'gcO' }, { x: 0, y: 0 }]);
+    }
+  },
+  'IV.13'(t) {
+    const [A, B, C, , E] = 'ABCDE'.split('').map((k) => t.id(k));
+    t.use('bisect', [E, A, B]); const b1 = t.lastLine();
+    t.use('bisect', [A, B, C]); const b2 = t.lastLine();
+    const F = t.inter(b1, b2);
+    t.use('mid', [A, B]);
+    t.use('circle', [F, t.lastPoint()]);
+  },
+  'IV.14'(t) {
+    t.use('circum', [t.id('A'), t.id('C'), t.id('D')]);
+  },
+  'IV.15'(t) {
+    const O = t.id('O'), c = { x: 450, y: 320 };
+    const V = (k) => ({ x: c.x + 200 * Math.sin((Math.PI * k) / 3), y: c.y - 200 * Math.cos((Math.PI * k) / 3) });
+    const close = (k) => (ps) => ps.sort((p, q) => G.dist(p, V(k)) - G.dist(q, V(k)))[0];
+    const P = [t.pt(V(0))];
+    t.use('circle', [P[0], O]); const c0 = t.lastCircle();
+    P[1] = t.inter(c0, 'gcO', close(1)); P[5] = t.inter(c0, 'gcO', close(5));
+    t.use('circle', [P[1], O]); P[2] = t.inter(t.lastCircle(), 'gcO', close(2));
+    t.use('circle', [P[5], O]); P[4] = t.inter(t.lastCircle(), 'gcO', close(4));
+    t.use('circle', [P[2], O]); P[3] = t.inter(t.lastCircle(), 'gcO', close(3));
+    P.forEach((p, i) => t.use('segment', [p, P[(i + 1) % 6]]));
+  },
+  'IV.16'(t) {
+    const O = t.id('O'), c = { x: 450, y: 320 };
+    const at = (deg) => ({ x: c.x + 200 * Math.sin((deg * Math.PI) / 180), y: c.y - 200 * Math.cos((deg * Math.PI) / 180) });
+    const close = (d) => (ps) => ps.sort((p, q) => G.dist(p, at(d)) - G.dist(q, at(d)))[0];
+    const A = t.pt(at(0));
+    t.use('pentagon', [{ id: 'gcO' }, A]);
+    t.use('circle', [A, O]); const F = t.inter(t.lastCircle(), 'gcO', close(60));
+    t.use('circle', [F, O]); const C = t.inter(t.lastCircle(), 'gcO', close(120));
+    t.use('segment', [C, t.pt(at(144))]);
+  },
   'I.46'(t) {
     const A = t.id('A'), B = t.id('B');
     t.use('perp', [{ id: 'gAB', t: 0.5 }, A]); const l1 = t.lastLine();
