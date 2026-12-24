@@ -130,7 +130,11 @@ export function drawFigure(layer, fig, pts, st) {
     const P = elemPoints(fig, pts, id);
     const cls = 'fig-' + e.t + (hl.has(id) ? ' hl' : '') + (st.fresh?.has(id) ? ' fresh' : '');
     const col = COLORS[e.c];
-    if (e.t === 'seg') {
+    if (e.t === 'seg' && fig.bars) {
+      // Livre V : une barre épaisse, un peu raccourcie pour que les copies se distinguent.
+      const u = G.norm(G.sub(P[1], P[0])), q0 = G.add(P[0], G.mul(u, 1.5)), q1 = G.sub(P[1], G.mul(u, 1.5));
+      h('line', { x1: q0.x, y1: q0.y, x2: q1.x, y2: q1.y, stroke: col, 'stroke-width': 14, 'stroke-linecap': 'butt', class: cls, 'data-el': id }, layer);
+    } else if (e.t === 'seg') {
       h('line', {
         x1: P[0].x, y1: P[0].y, x2: P[1].x, y2: P[1].y, stroke: col, 'stroke-width': e.dash ? 3 : 5.5,
         'stroke-dasharray': e.dash ? '9 7' : null, 'stroke-linecap': e.dash ? 'butt' : 'round', class: cls, 'data-el': id,
@@ -151,7 +155,7 @@ export function drawFigure(layer, fig, pts, st) {
     for (const [id, e] of Object.entries(fig.elems)) {
       if (!e.parts && (e.t === 'seg' || e.t === 'circ' || e.t === 'arc') && st.visible.has(id)) e.p.forEach((k) => used.add(k));
     }
-    for (const k of used) label(layer, pts[k], k);
+    for (const k of used) if (k[0] !== '_') label(layer, pts[k], k);
   }
 }
 
@@ -218,6 +222,10 @@ export function glyph(fig, pts, id) {
   const scaled = pp.map((p) => G.mul(p, s));
   return wrap(scaled, (tr) => all.map(({ e: q, P }) => {
     const Q = P.map((p) => tr(G.mul(p, s)));
+    if (q.t === 'seg' && fig.bars) {
+      const u = G.norm(G.sub(Q[1], Q[0])), a0 = G.add(Q[0], G.mul(u, 0.8)), a1 = G.sub(Q[1], G.mul(u, 0.8));
+      return `<line x1="${fmt(a0.x)}" y1="${fmt(a0.y)}" x2="${fmt(a1.x)}" y2="${fmt(a1.y)}" stroke="${COLORS[q.c]}" stroke-width="8"/>`;
+    }
     if (q.t === 'seg') {
       return `<line x1="${fmt(Q[0].x)}" y1="${fmt(Q[0].y)}" x2="${fmt(Q[1].x)}" y2="${fmt(Q[1].y)}" stroke="${COLORS[q.c]}" stroke-width="5" stroke-linecap="round"${q.dash ? ' stroke-dasharray="4 3"' : ''}/>`;
     }

@@ -7,6 +7,7 @@ import { Scene, checkGoal, resolvePoint, intersections, sceneFromGiven } from '.
 import { TOOLS, BASE_TOOLS, TOOL_ORDER } from '../js/tools.js';
 import { LEVELS, LEVEL_BY_ID, toolsFor } from '../js/data/levels.js';
 import { REASONS, reasonPool } from '../js/data/reasons.js';
+import { balanceGoal, compare } from '../js/balance.js';
 import { parseTokens, tokenIds, sceneFromFigure, buildDone } from '../js/proof.js';
 
 // ------------------------------------------------------------ helpers --
@@ -422,6 +423,23 @@ for (const level of LEVELS.filter((l) => l.kind === 'problem')) {
   });
 }
 
+for (const level of LEVELS.filter((l) => l.kind === 'balance')) {
+  test(`${level.id} : la balance a une solution, mais pas dès la première pesée`, () => {
+    assert.ok(!balanceGoal(level, [[1, 1]]));
+    const all = [];
+    for (let m = 1; m <= level.max; m++) for (let n = 1; n <= level.max; n++) all.push([m, n]);
+    assert.ok(balanceGoal(level, all));
+    if (level.mode === 'approx') {
+      const [a, b] = level.rows[0];
+      assert.ok(all.every(([m, n]) => compare(m * level.mags[a].len, n * level.mags[b].len) !== '='));
+    }
+    if (level.mode === 'same') {
+      const [r0, r1] = level.rows, M = level.mags;
+      assert.ok(all.every(([m, n]) => compare(m * M[r0[0]].len, n * M[r0[1]].len) === compare(m * M[r1[0]].len, n * M[r1[1]].len)));
+    }
+  });
+}
+
 test('un point placé « à l’œil » ne suffit pas (I.10)', () => {
   const t = mk('I.10');
   t.S.add({ type: 'point', def: { k: 'fixed', x: 450, y: 400 } });
@@ -507,7 +525,7 @@ for (const { level, fig, pts } of figuresOf()) {
       if (st.absurd) continue; // sous une supposition réfutée : faux par construction
       const toks = parseTokens(st.s);
       const txt = toks.filter((t) => t.text).map((t) => t.text).join('');
-      if (/[^=<>+×0-9,\s]/.test(txt)) continue; // énoncé en mots
+      if (/[^=<>+×0-9,:\s]/.test(txt)) continue; // énoncé en mots
       // Découpe en égalités séparées par des virgules.
       const groups = [[]];
       for (const t of toks) {
@@ -515,22 +533,25 @@ for (const { level, fig, pts } of figuresOf()) {
         groups[groups.length - 1].push(t);
       }
       for (const g of groups) {
-        const sides = [[]], rel = [], blankSide = [false];
-        let coef = 1;
+        // Un côté « X : Y » vaut le rapport X / Y.
+        const sides = [[]], dens = [[]], rel = [], blankSide = [false];
+        let coef = 1, den = false;
         for (const t of g) {
           if (t.text) {
             for (const ch of t.text) {
-              if ('=<>'.includes(ch)) { sides.push([]); rel.push(ch); blankSide.push(false); }
+              if ('=<>'.includes(ch)) { sides.push([]); dens.push([]); rel.push(ch); blankSide.push(false); den = false; }
+              if (ch === ':') den = true;
               if (/[0-9]/.test(ch)) coef = Number(ch);
             }
             continue;
           }
           const id = t.el || t.blank;
           if (t.blank) blankSide[sides.length - 1] = true;
-          sides[sides.length - 1].push(coef * measure(fig, pts, id));
+          (den ? dens : sides)[sides.length - 1].push(coef * measure(fig, pts, id));
           coef = 1;
         }
-        const vals = sides.map((s) => s.reduce((a, b) => a + b, 0));
+        const sum = (s) => s.reduce((a, b) => a + b, 0);
+        const vals = sides.map((s, k) => (dens[k].length ? sum(s) / sum(dens[k]) : sum(s)));
         if (rel[0] === '>' || rel[0] === '<') {
           const [a, b] = rel[0] === '>' ? vals : [vals[1], vals[0]];
           assert.ok(a > b + 1e-3 * Math.max(1, b), `${level.id} étape ${i + 1} : ${st.s} → ${vals.map((x) => x.toFixed(4)).join(rel[0])}`);

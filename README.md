@@ -12,7 +12,12 @@ livre après livre :
   angles inscrits, segments semblables, puissance d’un point (III.35–37) ;
 - **Livre IV** (16 problèmes) : les figures inscrites et circonscrites — cercle
   inscrit et circonscrit, carré, triangle d’or (IV.10), pentagone, hexagone et
-  pentédécagone.
+  pentédécagone ;
+- **Livre V** (commencé) : les rapports d’Eudoxe. Les grandeurs sont des barres
+  de couleur et leurs multiples des rangées de copies. Trois **expériences** sur
+  la balance des équimultiples ouvrent le livre (le côté et la diagonale, le
+  même rapport, un plus grand rapport) ; V.1 à V.6 se démontrent, V.7 à V.25
+  sont admises pour l’instant.
 
 La direction artistique
 reprend l’édition d’Oliver Byrne (1847). Les figures sont faites de traits
@@ -88,7 +93,8 @@ Progression et étoiles sont enregistrées dans le navigateur (`localStorage`). 
 | `js/proof.js` | déroulé d’une démonstration |
 | `js/game.js`, `js/main.js` | écrans, sommaire, progression |
 | `js/data/levels.js`, `levels2.js` | **les niveaux** du Livre I (données) |
-| `js/data/book2.js`, `book3.js`, `book4.js` | les niveaux des livres II, III et IV |
+| `js/data/book2.js` … `book5.js` | les niveaux des livres II à V |
+| `js/balance.js` | la balance d’Eudoxe (expériences du Livre V) |
 | `js/data/reasons.js` | définitions, postulats, notions communes, énoncés |
 
 ### Ajouter une proposition

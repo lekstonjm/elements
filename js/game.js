@@ -6,11 +6,16 @@ import { LEVELS, toolsFor } from './data/levels.js';
 import { ROMAN, propText } from './data/reasons.js';
 import { ProofPlayer } from './proof.js';
 import { COLORS } from './render.js';
+import { Balance } from './balance.js';
+
+/** « Proposition XII » ou « Définition V ». */
+export const levelName = (level) => (level.def ? `Définition ${ROMAN[level.def]}` : `Proposition ${ROMAN[level.n]}`);
+const KIND = { problem: 'Problème', theorem: 'Théorème', balance: 'Expérience' };
 
 const P = (x, y) => ({ x, y });
 
 export function enunciationHTML(level) {
-  const t = propText(level.book, level.n);
+  const t = level.text || propText(level.book, level.n);
   return `<span class="dropcap">${t[0]}</span>${t.slice(1)}`;
 }
 
@@ -23,12 +28,12 @@ export class LevelScreen {
     this.level = level;
     this.store = store;
     this.labels = store.settings.labels;
-    const kind = level.kind === 'problem' ? 'Problème' : 'Théorème';
+    const kind = KIND[level.kind];
     root.innerHTML = `
       <div class="level">
         <header class="topbar">
           <a class="back" href="#/">← Sommaire</a>
-          <h1><span class="bk">Livre ${ROMAN[level.book]}</span> Proposition ${ROMAN[level.n]}. <em>${kind}.</em></h1>
+          <h1><span class="bk">Livre ${ROMAN[level.book]}</span> ${levelName(level)}. <em>${kind}.</em>${level.title ? ` <span class="sub">${level.title}</span>` : ''}</h1>
           <div class="opts">
             <label class="toggle"><input type="checkbox" class="lbl-toggle" ${this.labels ? 'checked' : ''}> Lettres</label>
             ${level.kind === 'theorem' || level.proof ? `<label class="toggle hard-toggle" title="Désigner soi-même les morceaux sur la figure, sans liste de choix"><input type="checkbox" class="hard-box" ${store.settings.hard ? 'checked' : ''}> Difficile</label>` : ''}
@@ -75,7 +80,8 @@ export class LevelScreen {
       if (this.proof && this.proof.phase === 'blank') { this.proof.sel = null; this.proof.hl = new Set(); this.proof.drawFig(); this.proof.renderCurrent(); }
     });
     root.querySelector('.ref-btn').addEventListener('click', () => window.dispatchEvent(new CustomEvent('show-reference')));
-    if (level.kind === 'problem') this.startConstruction();
+    if (level.kind === 'balance') this.startBalance();
+    else if (level.kind === 'problem') this.startConstruction();
     else this.startProof(level.fig, level.fig.pts);
   }
 
@@ -125,6 +131,14 @@ export class LevelScreen {
       el.querySelectorAll('[data-pen]').forEach((x) => x.classList.toggle('on', x === b));
     }));
     el.querySelector('[data-act="undo"]')?.addEventListener('click', () => this.board.undo());
+  }
+
+  // ---------------------------------------------------- expérience --
+  startBalance() {
+    this.toolbar(null);
+    this.balance = new Balance(this.root.querySelector('.board-wrap'), this.work, this.level, {
+      onDone: () => this.finish(3),
+    });
   }
 
   // --------------------------------------------------- construction --
@@ -236,7 +250,7 @@ export class LevelScreen {
     this.store.solve(this.level.id, stars, this.hardDone);
     const i = LEVELS.indexOf(this.level);
     const next = LEVELS[i + 1];
-    const qed = this.level.kind === 'problem' ? 'Ce qu’il fallait faire.' : 'Ce qu’il fallait démontrer.';
+    const qed = { problem: 'Ce qu’il fallait faire.', theorem: 'Ce qu’il fallait démontrer.', balance: 'Ce qu’il fallait voir.' }[this.level.kind];
     const box = document.createElement('div');
     box.className = 'qed';
     box.innerHTML = `
@@ -246,7 +260,7 @@ export class LevelScreen {
       ${mistakes !== null ? `<p class="small">${mistakes === 0 ? 'Sans une seule erreur.' : mistakes + ' erreur' + (mistakes > 1 ? 's' : '') + '.'}</p>` : ''}
       <div class="actions">
         <a class="btn" href="#/">Sommaire</a>
-        ${next ? `<a class="btn primary" href="#/p/${next.id}">${next.book !== this.level.book ? 'Livre ' + ROMAN[next.book] + ', p' : 'P'}roposition ${ROMAN[next.n]} →</a>` : ''}
+        ${next ? `<a class="btn primary" href="#/p/${next.id}">${next.book !== this.level.book ? 'Livre ' + ROMAN[next.book] + ', ' + levelName(next).toLowerCase() : levelName(next)} →</a>` : ''}
       </div>
       ${this.unlockNote()}`;
     this.work.appendChild(box);

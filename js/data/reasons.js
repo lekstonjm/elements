@@ -191,12 +191,58 @@ export const PROPS4 = [null,
   'Dans un cercle donné, inscrire un pentédécagone équilatéral et équiangle.',
 ];
 
+// ------------------------------------------------------------- Livre V --
+export const DEFINITIONS5 = {
+  VD1: 'Une grandeur est une partie d’une grandeur, la plus petite de la plus grande, quand elle mesure la plus grande.',
+  VD2: 'La plus grande est multiple de la plus petite, quand elle est mesurée par la plus petite.',
+  VD3: 'Un rapport est une certaine manière d’être de deux grandeurs de même espèce, l’une à l’égard de l’autre, selon la quantité.',
+  VD4: 'Des grandeurs sont dites avoir un rapport entre elles, quand chacune, étant multipliée, peut surpasser l’autre.',
+  VD5: 'Des grandeurs sont dites être en même rapport, la première à la deuxième et la troisième à la quatrième, quand des équimultiples quelconques de la première et de la troisième, et d’autres équimultiples quelconques de la deuxième et de la quatrième, sont tels que les premiers équimultiples surpassent les seconds, leur sont égaux, ou leur sont inférieurs, ensemble.',
+  VD6: 'Les grandeurs qui ont le même rapport sont dites proportionnelles.',
+  VD7: 'Quand, des équimultiples, le multiple de la première surpasse le multiple de la deuxième, mais que le multiple de la troisième ne surpasse pas le multiple de la quatrième, la première est dite avoir avec la deuxième un plus grand rapport que la troisième avec la quatrième.',
+  VD12: 'Raison alterne : prendre l’antécédent à l’antécédent, et le conséquent au conséquent.',
+  VD13: 'Raison inverse : prendre le conséquent comme antécédent, et l’antécédent comme conséquent.',
+  VD14: 'Composition de raison : prendre l’antécédent avec le conséquent, comme une seule grandeur, au conséquent.',
+  VD15: 'Division de raison : prendre l’excès de l’antécédent sur le conséquent, au conséquent.',
+  VD16: 'Conversion de raison : prendre l’antécédent à l’excès de l’antécédent sur le conséquent.',
+  VD17: 'Raison d’égalité : de plusieurs grandeurs, et d’autres en même nombre qui, prises deux à deux, sont en même rapport, la première est à la dernière dans les premières comme la première à la dernière dans les secondes.',
+};
+
+export const PROPS5 = [null,
+  'Si un nombre quelconque de grandeurs sont équimultiples d’autant d’autres grandeurs, chacune de chacune, autant de fois une grandeur est multiple d’une grandeur, autant de fois toutes le sont de toutes.',
+  'Si la première est le même multiple de la deuxième que la troisième l’est de la quatrième, et si la cinquième est le même multiple de la deuxième que la sixième l’est de la quatrième, la première et la cinquième prises ensemble seront le même multiple de la deuxième que la troisième et la sixième prises ensemble le sont de la quatrième.',
+  'Si la première est le même multiple de la deuxième que la troisième l’est de la quatrième, et si l’on prend des équimultiples de la première et de la troisième, chacune des grandeurs prises sera le même multiple, l’une de la deuxième, l’autre de la quatrième.',
+  'Si la première a avec la deuxième le même rapport que la troisième avec la quatrième, des équimultiples quelconques de la première et de la troisième auront avec des équimultiples quelconques de la deuxième et de la quatrième le même rapport, pris dans le même ordre.',
+  'Si une grandeur est le même multiple d’une grandeur qu’une partie retranchée de la première l’est d’une partie retranchée de la seconde, le reste sera le même multiple du reste que le tout l’est du tout.',
+  'Si deux grandeurs sont équimultiples de deux grandeurs, et si l’on en retranche des équimultiples de ces mêmes grandeurs, les restes seront ou égaux à ces grandeurs, ou équimultiples de ces grandeurs.',
+  'Les grandeurs égales ont le même rapport avec une même grandeur ; et une même grandeur a le même rapport avec des grandeurs égales.',
+  'De deux grandeurs inégales, la plus grande a un plus grand rapport avec une même grandeur que la plus petite ; et une même grandeur a un plus grand rapport avec la plus petite qu’avec la plus grande.',
+  'Les grandeurs qui ont le même rapport avec une même grandeur sont égales entre elles ; et celles avec lesquelles une même grandeur a le même rapport sont égales entre elles.',
+  'De grandeurs qui ont un rapport avec une même grandeur, celle qui a le plus grand rapport est la plus grande ; et celle avec laquelle une même grandeur a le plus grand rapport est la plus petite.',
+  'Les rapports qui sont les mêmes qu’un même rapport sont les mêmes entre eux.',
+  'Si un nombre quelconque de grandeurs sont proportionnelles, l’un des antécédents est à l’un des conséquents comme tous les antécédents sont à tous les conséquents.',
+  'Si la première a avec la deuxième le même rapport que la troisième avec la quatrième, et si la troisième a avec la quatrième un plus grand rapport que la cinquième avec la sixième, la première aura aussi avec la deuxième un plus grand rapport que la cinquième avec la sixième.',
+  'Si la première a avec la deuxième le même rapport que la troisième avec la quatrième, et si la première est plus grande que la troisième, la deuxième sera plus grande que la quatrième ; si elle est égale, égale ; si plus petite, plus petite.',
+  'Les parties ont entre elles le même rapport que leurs équimultiples, pris dans le même ordre.',
+  'Si quatre grandeurs de même espèce sont proportionnelles, elles seront aussi proportionnelles par raison alterne.',
+  'Si des grandeurs composées sont proportionnelles, elles seront aussi proportionnelles par division de raison.',
+  'Si des grandeurs divisées sont proportionnelles, elles seront aussi proportionnelles par composition de raison.',
+  'Si un tout est à un tout comme une partie retranchée est à une partie retranchée, le reste sera au reste comme le tout est au tout.',
+  'S’il y a trois grandeurs, et d’autres en même nombre qui, prises deux à deux, sont en même rapport, et si, par raison d’égalité, la première est plus grande que la troisième, la quatrième sera plus grande que la sixième ; si égale, égale ; si plus petite, plus petite.',
+  'S’il y a trois grandeurs, et d’autres en même nombre qui, prises deux à deux, sont en même rapport, la proportion étant troublée, et si, par raison d’égalité, la première est plus grande que la troisième, la quatrième sera plus grande que la sixième ; si égale, égale ; si plus petite, plus petite.',
+  'S’il y a un nombre quelconque de grandeurs, et d’autres en même nombre qui, prises deux à deux, sont en même rapport, elles seront aussi en même rapport par raison d’égalité.',
+  'S’il y a trois grandeurs, et d’autres en même nombre qui, prises deux à deux, sont en même rapport, la proportion étant troublée, elles seront aussi en même rapport par raison d’égalité.',
+  'Si la première a avec la deuxième le même rapport que la troisième avec la quatrième, et si la cinquième a avec la deuxième le même rapport que la sixième avec la quatrième, la première et la cinquième prises ensemble auront avec la deuxième le même rapport que la troisième et la sixième prises ensemble avec la quatrième.',
+  'Si quatre grandeurs sont proportionnelles, la plus grande et la plus petite prises ensemble sont plus grandes que les deux autres.',
+];
+
 /** Les livres : énoncés et définitions propres. */
 export const BOOKS = {
   1: { props: PROPS, defs: DEFINITIONS, title: 'Les triangles, les parallèles et les parallélogrammes' },
   2: { props: PROPS2, defs: DEFINITIONS2, title: 'Les rectangles et les carrés : l’algèbre des figures' },
   3: { props: PROPS3, defs: DEFINITIONS3, title: 'Le cercle : cordes, tangentes et angles inscrits' },
   4: { props: PROPS4, defs: DEFINITIONS4, title: 'Les polygones inscrits et circonscrits' },
+  5: { props: PROPS5, defs: DEFINITIONS5, title: 'Les rapports et les proportions des grandeurs' },
 };
 
 /** Énoncé d'une proposition. */

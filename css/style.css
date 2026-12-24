@@ -317,3 +317,20 @@ line.hl { stroke-width: 8; }
 /* Étapes faites sous une supposition qui sera reconnue absurde. */
 .proof .steps li.absurd, .proof .current.absurd { border-left: 3px dotted var(--red); padding-left: 2.2em; }
 .proof .current.absurd::before { content: 'Supposition (à réfuter)'; display: block; font-family: var(--caps); font-size: .8em; color: var(--red); }
+
+/* ------------------------------------------------ Livre V : la balance -- */
+.tile.balance { border-color: var(--yellow); }
+.tile.balance .num { color: #b7860c; font-size: 1.1rem; }
+.topbar h1 .sub { font-style: italic; font-size: .7em; color: var(--ink-2); text-transform: none; letter-spacing: 0; }
+.bar-chip { display: inline-block; height: 10px; background: var(--c); vertical-align: middle; margin: 0 2px; }
+.steppers { display: flex; flex-direction: column; gap: .6rem; margin: .8rem 0; }
+.stepper { display: flex; align-items: center; gap: .6rem; }
+.stepper .who { min-width: 6.5rem; }
+.stepper b { min-width: 2ch; text-align: center; font-size: 1.3rem; font-family: var(--caps); }
+.stepper .btn { min-width: 2.4rem; font-size: 1.2rem; }
+.verdicts { display: flex; flex-direction: column; gap: .3rem; font-size: 1.05rem; }
+.verdict b { font-size: 1.3rem; margin: 0 .4rem; }
+.tried { font-size: .85rem; color: var(--ink-2); }
+.done-note { border-left: 3px solid var(--yellow); padding-left: .7rem; }
+.board.balance .verdict-big { font-family: var(--serif); font-size: 46px; fill: var(--ink); }
+.board.balance .bar-label { font-family: var(--caps); font-size: 18px; fill: var(--ink-2); }

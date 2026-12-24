@@ -46,6 +46,16 @@ function home() {
   for (const [b, B] of Object.entries(BOOKS)) {
     const book = +b;
     const tiles = [];
+    for (const level of LEVELS.filter((l) => l.book === book && l.def)) {
+      const ok = store.playable(level), st = store.solved[level.id];
+      tiles.push(`
+          <a class="tile balance ${ok ? '' : 'locked'} ${st ? 'solved' : ''}" ${ok ? `href="#/p/${level.id}"` : ''}>
+            <span class="num">Déf. ${ROMAN[level.def]}</span>
+            <span class="kind">Expérience</span>
+            <span class="txt"><b>${level.title}.</b> ${level.text}</span>
+            ${st ? starsHTML(st) : ok ? '<span class="play">Jouer</span>' : '<span class="lock">Verrouillée</span>'}
+          </a>`);
+    }
     for (let n = 1; n < B.props.length; n++) {
       const level = LEVELS.find((l) => l.book === book && l.n === n);
       if (level) {
@@ -130,7 +140,7 @@ window.addEventListener('show-reference', reference);
 
 function route() {
   document.querySelectorAll('.modal').forEach((m) => m.remove());
-  const m = location.hash.match(/^#\/p\/([IVX]+\.\d+)$/);
+  const m = location.hash.match(/^#\/p\/([IVX]+\.D?\d+)$/);
   const level = m && LEVEL_BY_ID[m[1]];
   if (level && store.playable(level)) {
     new LevelScreen(app, level, store);
