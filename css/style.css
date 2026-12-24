@@ -334,3 +334,5 @@ line.hl { stroke-width: 8; }
 .done-note { border-left: 3px solid var(--yellow); padding-left: .7rem; }
 .board.balance .verdict-big { font-family: var(--serif); font-size: 46px; fill: var(--ink); }
 .board.balance .bar-label { font-family: var(--caps); font-size: 18px; fill: var(--ink-2); }
+.book-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem .9rem; margin: 1rem 0 .4rem; font-family: var(--caps); }
+.book-nav a { color: var(--ink); text-decoration: none; border-bottom: 1.5px solid var(--red); padding: 0 .1rem; }

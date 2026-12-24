@@ -97,16 +97,17 @@ function home() {
         <p class="sub">où l’on emploie des figures et des couleurs<br>au lieu de lettres, pour la plus grande facilité des apprenants.</p>
         <p class="after">Livres ${Object.keys(BOOKS).map((b) => ROMAN[b]).join(', ')} — d’après l’édition d’Oliver Byrne, Londres, 1847</p>
         <div class="rule"><i style="background:${COLORS.r}"></i><i style="background:${COLORS.y}"></i><i style="background:${COLORS.b}"></i></div>
-        <p class="intro">Construis les figures avec la règle et le compas d’Euclide, puis démontre les théorèmes en assemblant, comme Byrne, des morceaux colorés de la figure. Chaque problème résolu te donne un nouvel instrument ; chaque théorème démontré devient une raison que tu pourras citer. Le premier livre mène au théorème de Pythagore (I.47) ; le second en tire une algèbre faite de rectangles et de carrés ; le troisième étudie le cercle, et le quatrième y inscrit les polygones réguliers, jusqu’au pentagone et au quindécagone.</p>
+        <p class="intro">Construis les figures avec la règle et le compas d’Euclide, puis démontre les théorèmes en assemblant, comme Byrne, des morceaux colorés de la figure. Chaque problème résolu te donne un nouvel instrument ; chaque théorème démontré devient une raison que tu pourras citer. Le premier livre mène au théorème de Pythagore (I.47) ; le second en tire une algèbre faite de rectangles et de carrés ; le troisième étudie le cercle, et le quatrième y inscrit les polygones réguliers, jusqu’au pentagone et au quindécagone ; le cinquième pèse les rapports sur la balance d’Eudoxe.</p>
         <p class="progress">${done} / ${total} propositions démontrées</p>
         <div class="actions">
           <a class="btn primary" href="#/p/${(LEVELS.find((l) => !store.solved[l.id] && store.playable(l)) || LEVELS[0]).id}">${done ? 'Continuer' : 'Commencer'}</a>
           <button class="btn ref-btn">Définitions, postulats, notions communes</button>
         </div>
+        <nav class="book-nav">${Object.keys(BOOKS).map((b) => `<a href="#livre-${b}" data-book="${b}">Livre ${ROMAN[b]}</a>`).join('')}</nav>
+        <label class="toggle teacher"><input type="checkbox" class="unlock-all" ${store.settings.unlockAll ? 'checked' : ''}> Tout débloquer (mode enseignant) : jouer n’importe quelle proposition sans finir les précédentes</label>
       </header>
       <p class="legend"><span class="tile-mini problem"></span> problème à construire <span class="tile-mini theorem"></span> théorème à démontrer</p>
       ${sections.join('')}
-      <label class="toggle teacher"><input type="checkbox" class="unlock-all" ${store.settings.unlockAll ? 'checked' : ''}> Mode enseignant : tout débloquer</label>
     </div>`;
   app.querySelector('.unlock-all').addEventListener('change', (e) => {
     store.settings.unlockAll = e.target.checked;
@@ -118,6 +119,10 @@ function home() {
     modal(`<h2>Livre ${ROMAN[bk]}, proposition ${ROMAN[n]}.</h2><p class="enunc">${BOOKS[bk].props[n]}</p><p class="small">Cette proposition n’est pas jouée ici : elle est admise, et tu peux la citer comme raison (${ROMAN[bk]}.${n}) dans les démonstrations qui suivent.</p>`);
   }));
   app.querySelector('.ref-btn').addEventListener('click', reference);
+  app.querySelectorAll('[data-book]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('livre-' + a.dataset.book)?.scrollIntoView();
+  }));
 }
 
 function modal(html) {
@@ -146,6 +151,10 @@ function route() {
     new LevelScreen(app, level, store);
   } else {
     home();
+    // « #livre-5 » : aller directement au livre.
+    const b = location.hash.match(/^#livre-(\d+)$/);
+    const sec = b && document.getElementById('livre-' + b[1]);
+    if (sec) { sec.scrollIntoView(); return; }
   }
   window.scrollTo(0, 0);
 }

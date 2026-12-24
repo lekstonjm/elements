@@ -268,6 +268,7 @@ export const LEVELS = [
     given: {
       pts: { A: [150, 460], B: [750, 420], C: [430, 170] },
       lines: [{ p: 'A', q: 'B', c: 'r', ext: [true, true] }],
+      hidden: ['A', 'B'], // la droite est infinie : ses points ne servent qu’à la tracer
     },
     par: 3,
     goal(Q) {
@@ -333,6 +334,7 @@ export const LEVELS = [
         { p: 'A', q: 'B', c: 'r' }, { p: 'C', q: 'D', c: 'b' }, { p: 'E', q: 'F', c: 'y' },
         { p: 'G', q: 'H', c: 'k', ext: [false, true] },
       ],
+      hidden: ['H'], // H ne donne que la direction de la demi-droite
     },
     par: 5,
     goal(Q) {
@@ -372,6 +374,7 @@ export const LEVELS = [
       pts: { D: [110, 300], E: [320, 300], F: [200, 140], A: [420, 470], B: [640, 470] },
       lines: [{ p: 'D', q: 'E', c: 'r' }, { p: 'D', q: 'F', c: 'b' }, { p: 'A', q: 'B', c: 'k', ext: [false, true] }],
       angles: [['E', 'D', 'F', 'y', 46]],
+      hidden: ['B'], // B ne donne que la direction de la demi-droite
     },
     par: 4,
     goal(Q) {
