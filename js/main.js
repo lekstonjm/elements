@@ -16,12 +16,13 @@ const store = {
   },
   hard: {},
   solve(id, stars, hard = false) {
+    if (this.settings.trial) return; // mode essai : rien n'est enregistré
     this.solved[id] = Math.max(this.solved[id] || 0, stars);
     if (hard) this.hard[id] = true;
     this.save();
   },
   playable(level) {
-    if (this.settings.unlockAll) return true;
+    if (this.settings.unlockAll || this.settings.trial) return true;
     const i = LEVELS.indexOf(level);
     // Jouable si la précédente est résolue (ou si elle-même ou une suivante l'est déjà).
     return i === 0 || LEVELS.slice(i - 1).some((l) => this.solved[l.id]);
@@ -104,11 +105,17 @@ function home() {
           <button class="btn ref-btn">Définitions, postulats, notions communes</button>
         </div>
         <nav class="book-nav">${Object.keys(BOOKS).map((b) => `<a href="#livre-${b}" data-book="${b}">Livre ${ROMAN[b]}</a>`).join('')}</nav>
-        <label class="toggle teacher"><input type="checkbox" class="unlock-all" ${store.settings.unlockAll ? 'checked' : ''}> Tout débloquer (mode enseignant) : jouer n’importe quelle proposition sans finir les précédentes</label>
+        <label class="toggle teacher trial"><input type="checkbox" class="trial-box" ${store.settings.trial ? 'checked' : ''}> Mode essai : tout est ouvert, mais rien n’est enregistré — ta partie reste telle quelle</label>
       </header>
       <p class="legend"><span class="tile-mini problem"></span> problème à construire <span class="tile-mini theorem"></span> théorème à démontrer</p>
       ${sections.join('')}
+      <label class="toggle teacher"><input type="checkbox" class="unlock-all" ${store.settings.unlockAll ? 'checked' : ''}> Mode enseignant : tout débloquer (les propositions résolues sont enregistrées)</label>
     </div>`;
+  app.querySelector('.trial-box').addEventListener('change', (e) => {
+    store.settings.trial = e.target.checked;
+    store.save();
+    home();
+  });
   app.querySelector('.unlock-all').addEventListener('change', (e) => {
     store.settings.unlockAll = e.target.checked;
     store.save();

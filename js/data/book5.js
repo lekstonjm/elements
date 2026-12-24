@@ -59,7 +59,7 @@ export const BALANCES = [
     },
     rows: [['A', 'B'], ['C', 'D']], max: 12,
     intro: 'En haut, des multiples du rouge contre des multiples du bleu ; en bas, les mêmes multiples du jaune contre le noir. Le premier curseur multiplie le rouge et le jaune ensemble, le second le bleu et le noir.',
-    goalText: 'Fais pencher la balance du haut d’un côté, puis de l’autre, et regarde celle du bas.',
+    goalText: 'Fais au moins quatre pesées, en faisant pencher la balance du haut d’un côté puis de l’autre, et regarde celle du bas.',
     done: 'Quels que soient les multiples, les deux balances penchent ensemble : c’est ce que veut dire « le rouge est au bleu comme le jaune est au noir » (Déf. V.5). On n’a jamais eu besoin de mesurer leur rapport par un nombre.',
   },
   {

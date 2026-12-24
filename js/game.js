@@ -40,6 +40,7 @@ export class LevelScreen {
             <button class="btn small ref-btn">Référence</button>
           </div>
         </header>
+        ${store.settings.trial ? '<p class="trial-banner">Mode essai : cette partie ne sera pas enregistrée.</p>' : ''}
         <main>
           <section class="plate">
             <div class="toolbar"></div>
@@ -257,6 +258,7 @@ export class LevelScreen {
       <p class="qed-text">${qed}</p>
       ${starsHTML(stars)}
       ${this.hardDone ? '<p class="hard-badge">Démontrée en mode difficile</p>' : ''}
+      ${this.store.settings.trial ? '<p class="small">Mode essai : rien n’a été enregistré.</p>' : ''}
       ${mistakes !== null ? `<p class="small">${mistakes === 0 ? 'Sans une seule erreur.' : mistakes + ' erreur' + (mistakes > 1 ? 's' : '') + '.'}</p>` : ''}
       <div class="actions">
         <a class="btn" href="#/">Sommaire</a>

@@ -22,8 +22,9 @@ export function balanceGoal(level, tried) {
     return tried.some(([m, n]) => Math.abs(m * M[a].len - n * M[b].len) < level.tol * M[a].len);
   }
   if (level.mode === 'same') {
+    // Au moins quatre pesées, et la balance a penché des deux côtés.
     const seen = new Set(tried.map(([m, n]) => v(m, n, level.rows[0])));
-    return seen.has('>') && seen.has('<');
+    return tried.length >= 4 && seen.has('>') && seen.has('<');
   }
   if (level.mode === 'greater') {
     return tried.some(([m, n]) => v(m, n, level.rows[0]) === '>' && v(m, n, level.rows[1]) !== '>');
@@ -96,7 +97,7 @@ export class Balance {
     svg.replaceChildren();
     const W = 760, X0 = 70;
     const total = Math.max(...L.rows.flatMap(([a, b]) => [this.m * M[a].len, this.n * M[b].len]));
-    const k = Math.min(1.6, W / total);
+    const k = Math.min(3, W / total);
     const rowH = L.rows.length === 1 ? 0 : 250;
     L.rows.forEach((r, i) => {
       const y0 = (L.rows.length === 1 ? 260 : 150) + i * rowH;

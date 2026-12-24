@@ -336,3 +336,5 @@ line.hl { stroke-width: 8; }
 .board.balance .bar-label { font-family: var(--caps); font-size: 18px; fill: var(--ink-2); }
 .book-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem .9rem; margin: 1rem 0 .4rem; font-family: var(--caps); }
 .book-nav a { color: var(--ink); text-decoration: none; border-bottom: 1.5px solid var(--red); padding: 0 .1rem; }
+.teacher.trial { margin: .8rem auto 0; max-width: 34rem; color: var(--ink); }
+.trial-banner { margin: 0; padding: .25rem .8rem; text-align: center; background: var(--yellow); color: var(--ink); font-family: var(--caps); font-size: .85rem; letter-spacing: .04em; }
