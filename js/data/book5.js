@@ -116,12 +116,13 @@ const V2 = (() => {
     DE: ['D', 'E', dh.ids.slice(0, 3), 'b'], EH: ['E', 'H', dh.ids.slice(3), 'k'], DH: ['D', 'H', ['DE', 'EH'], 'b'],
   });
   f.init = ['c1', 'f1', ...ag.ids, ...dh.ids];
+  f.tags = { AB: '1ʳᵉ', C: '2ᵉ', DE: '3ᵉ', F: '4ᵉ', BG: '5ᵉ', EH: '6ᵉ' };
   f.steps = [
-    { say: 'La première est le même multiple de la deuxième que la troisième l’est de la quatrième :', s: '[AB] = 3 × [C] , [DE] = 3 × [F]', why: 'HYP' },
-    { say: 'et la cinquième, le même multiple de la deuxième que la sixième l’est de la quatrième :', s: '[BG] = 2 × [C] , [EH] = 2 × [F]', why: 'HYP' },
-    { say: 'AB a autant de parties égales à C que DE en a d’égales à F ; et de même BG et EH. Donc AG en a autant que DH :', s: '[AG] = 5 × [C]', why: 'TOUT' },
+    { say: 'La première [AB] est le même multiple de la deuxième [C] que la troisième [DE] l’est de la quatrième [F] :', s: '[AB] = 3 × [C] , [DE] = 3 × [F]', why: 'HYP' },
+    { say: 'et la cinquième [BG], le même multiple de la deuxième [C] que la sixième [EH] l’est de la quatrième [F] :', s: '[BG] = 2 × [C] , [EH] = 2 × [F]', why: 'HYP' },
+    { say: 'La première [AB] a autant de parties égales à la deuxième [C] que la troisième [DE] en a d’égales à la quatrième [F] ; de même la cinquième [BG] et la sixième [EH]. Donc [AG] en a autant que [DH] :', s: '[AG] = 5 × [C]', why: 'TOUT' },
     { s: '[DH] = 5 × [?F:C]', why: 'TOUT' },
-    { say: 'Le nombre des parties importe peu : la première et la cinquième ensemble sont le même multiple de la deuxième que la troisième et la sixième ensemble le sont de la quatrième.' },
+    { say: 'Le nombre des parties importe peu : la première et la cinquième ensemble [AG] sont le même multiple de la deuxième [C] que la troisième et la sixième ensemble [DH] le sont de la quatrième [F].' },
   ];
   return f;
 })();
@@ -276,8 +277,9 @@ const V2N = (() => {
     mnF: ['_rf0', '_rf7', ['mF', 'nF'], 'b'], mnF1: ['_rf0', '_rf8', ['mnF', 'rf8'], 'b'],
   });
   f.init = ['c1', 'f1', 'rc1', 'rc2', 'rc3', 'rc4', 'rf1', 'rf2', 'rf3', 'rf4'];
+  f.tags = { mC: '1ʳᵉ', C: '2ᵉ', mF: '3ᵉ', F: '4ᵉ', nC: '5ᵉ', nF: '6ᵉ' };
   f.steps = [
-    { say: 'La première contient m fois la deuxième, et la troisième m fois la quatrième :', s: '[mC] = m × [C] , [mF] = m × [F]', why: 'HYP' },
+    { say: 'La première [mC] contient m fois la deuxième [C], et la troisième [mF] m fois la quatrième [F] :', s: '[mC] = m × [C] , [mF] = m × [F]', why: 'HYP' },
     { say: 'Si l’on ajoute une seule copie, de C d’un côté, de F de l’autre :', s: '[mC] + [C] = (m + 1) × [C] , [mF] + [F] = (m + 1) × [F]', why: 'TOUT' },
     { say: 'Supposons la chose vraie quand on ajoute n copies :', show: ['rc5', 'rc6', 'rc7', 'rf5', 'rf6', 'rf7'], s: '[mnC] = (m + n) × [C] , [mnF] = (m + n) × [F]', why: 'HYP' },
     { say: 'Ajoutons-en une de plus :', show: ['rc8', 'rf8'], s: '[mnC1] = [mnC] + [?C:F]', why: 'TOUT' },

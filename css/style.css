@@ -343,3 +343,6 @@ line.hl { stroke-width: 8; }
 .ext-head { margin: 0 0 .8rem; padding: .5rem .8rem; border-left: 3px solid var(--ink-2); font-style: italic; }
 .cite-fam.fam-ext { border-color: var(--ink-2); border-style: dashed; }
 .reason.fam-ext { border-left-color: var(--ink-2); border-left-style: dashed; }
+.ordtag { font-style: italic; font-size: 19px; fill: var(--ink-2); }
+/* Livre V : dans les phrases, les barres gardent leur taille naturelle. */
+.proof .say .glyph.glyph-bar { height: auto; vertical-align: middle; }

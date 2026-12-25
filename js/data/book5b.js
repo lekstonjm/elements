@@ -12,8 +12,8 @@ const P = (x, y) => ({ x, y });
  *  comp : { AB: [début, fin, [parties], couleur] } — une barre composée ;
  * init et show peuvent nommer des barres composées : elles sont remplacées par leurs parties.
  */
-function figure({ one = {}, mult = {}, line = {}, comp = {}, init = [], steps = [], gs = 0.3 }) {
-  const f = { bars: true, gs, pts: {}, elems: {} };
+function figure({ one = {}, mult = {}, line = {}, comp = {}, init = [], steps = [], tags, gs = 0.3 }) {
+  const f = { bars: true, gs, pts: {}, elems: {}, tags };
   for (const [id, [x, y, len, c]] of Object.entries(one)) {
     f.pts[`_${id}0`] = P(x, y); f.pts[`_${id}1`] = P(x + len, y);
     f.elems[id] = S([`_${id}0`, `_${id}1`], c);
@@ -106,9 +106,10 @@ export const BOOK5B = [
       G: [40, 260, 3, 40, 'r'], L: [40, 320, 2, 55, 'r'], H: [320, 260, 3, 48, 'y'], M: [320, 320, 2, 66, 'y'],
       K: [620, 260, 3, 56, 'b'], N: [620, 320, 2, 77, 'b'],
     },
+    tags: { B: '1ᵉʳ rapport', D: '2ᵉ rapport', F: '3ᵉ rapport' },
     init: ['A', 'B', 'C', 'D', 'E', 'F'],
     steps: [
-      { say: 'Le premier rapport est le même que le deuxième, et le deuxième le même que le troisième :', s: '[A] : [B] = [C] : [D] , [C] : [D] = [E] : [F]', why: 'HYP' },
+      { say: 'Le premier rapport, [A] : [B], est le même que le deuxième, [C] : [D], et le deuxième le même que le troisième, [E] : [F] :', s: '[A] : [B] = [C] : [D] , [C] : [D] = [E] : [F]', why: 'HYP' },
       { say: 'Prends des équimultiples des antécédents,', show: ['G', 'H', 'K'], s: '[G] = 3 × [A] , [H] = 3 × [C] , [K] = 3 × [E]', why: 'VD2' },
       { say: 'et d’autres des conséquents :', show: ['L', 'M', 'N'], s: '[L] = 2 × [B] , [M] = 2 × [D] , [N] = 2 × [F]', why: 'VD2' },
       { say: 'Puisque A est à B comme C est à D, si G surpasse L, H surpasse M :', s: '[G] > [L] , [H] > [M]', why: 'VD5' },
@@ -148,9 +149,10 @@ export const BOOK5B = [
       H: [320, 270, 5, 48, 'y'], M: [320, 330, 3, 72, 'y'], K: [320, 430, 5, 40, 'b'], N: [320, 490, 3, 70, 'b'],
       G: [40, 270, 5, 40, 'r'], L: [40, 330, 3, 60, 'r'],
     },
+    tags: { B: '1ᵉʳ rapport', D: '2ᵉ rapport', F: '3ᵉ rapport' },
     init: ['A', 'B', 'C', 'D', 'E', 'F'],
     steps: [
-      { say: 'Le premier rapport est le même que le deuxième, et le deuxième plus grand que le troisième :', s: '[A] : [B] = [C] : [D] , [C] : [D] > [E] : [F]', why: 'HYP' },
+      { say: 'Le premier rapport, [A] : [B], est le même que le deuxième, [C] : [D], et le deuxième plus grand que le troisième, [E] : [F] :', s: '[A] : [B] = [C] : [D] , [C] : [D] > [E] : [F]', why: 'HYP' },
       { say: 'Il est donc des multiples tels que celui de C surpasse celui de D, sans que celui de E surpasse celui de F :', show: ['H', 'M', 'K', 'N'], s: '[H] > [M] , [K] < [N]', why: 'VD7' },
       { say: 'Prends G et L, les mêmes multiples de A et de B :', show: ['G', 'L'], s: '[G] = 5 × [A] , [L] = 3 × [B]', why: 'VD2' },
       { say: 'Puisque A est à B comme C est à D :', s: '[G] > [?L:M,N]', why: 'VD5' },
@@ -251,21 +253,23 @@ export const BOOK5B = [
   // ----------------------------------------------------------------- V.20
   T(20, {
     one: { A: [80, 120, 90, 'r'], B: [80, 180, 60, 'y'], C: [80, 240, 75, 'b'], D: [480, 120, 72, 'r'], E: [480, 180, 48, 'y'], F: [480, 240, 60, 'b'] },
+    tags: { A: '1ʳᵉ', B: '2ᵉ', C: '3ᵉ', D: '4ᵉ', E: '5ᵉ', F: '6ᵉ' },
     init: ['A', 'B', 'C', 'D', 'E', 'F'],
     steps: [
       { say: 'Deux à deux, les grandeurs sont dans le même rapport :', s: '[A] : [B] = [D] : [E] , [B] : [C] = [E] : [F]', why: 'HYP' },
-      { say: 'Et la première surpasse la troisième :', s: '[A] > [C]', why: 'HYP' },
+      { say: 'Et la première [A] surpasse la troisième [C] :', s: '[A] > [C]', why: 'HYP' },
       { s: '[A] : [B] > [C] : [B]', why: 'V.8' },
       { s: '[D] : [E] > [C] : [B]', why: 'V.13' },
       { say: 'Par raison inverse :', s: '[C] : [B] = [F] : [?E:D,F]', why: 'VD13' },
       { s: '[D] : [E] > [F] : [E]', why: 'V.13' },
       { s: '[D] > [F]', why: 'V.10' },
-      { say: 'De même, si la première est égale à la troisième, la quatrième est égale à la sixième ; si plus petite, plus petite.' },
+      { say: 'De même, si la première [A] est égale à la troisième [C], la quatrième [D] est égale à la sixième [F] ; si plus petite, plus petite.' },
     ],
   }),
   // ----------------------------------------------------------------- V.21
   T(21, {
     one: { A: [80, 120, 90, 'r'], B: [80, 180, 60, 'y'], C: [80, 240, 75, 'b'], D: [480, 120, 48, 'y'], E: [480, 180, 60, 'r'], F: [480, 240, 40, 'b'] },
+    tags: { A: '1ʳᵉ', B: '2ᵉ', C: '3ᵉ', D: '4ᵉ', E: '5ᵉ', F: '6ᵉ' },
     init: ['A', 'B', 'C', 'D', 'E', 'F'],
     steps: [
       { say: 'La proportion est troublée : A est à B comme E à F, et B à C comme D à E :', s: '[A] : [B] = [E] : [F] , [B] : [C] = [D] : [E]', why: 'HYP' },
@@ -284,6 +288,7 @@ export const BOOK5B = [
       G: [40, 290, 3, 60, 'r'], K: [40, 345, 2, 40, 'y'], M: [40, 400, 2, 50, 'b'],
       H: [460, 290, 3, 72, 'r'], L: [460, 345, 2, 48, 'y'], N: [460, 400, 2, 60, 'b'],
     },
+    tags: { A: '1ʳᵉ', B: '2ᵉ', C: '3ᵉ', D: '4ᵉ', E: '5ᵉ', F: '6ᵉ' },
     init: ['A', 'B', 'C', 'D', 'E', 'F'],
     steps: [
       { say: 'Deux à deux, les grandeurs sont dans le même rapport :', s: '[A] : [B] = [D] : [E] , [B] : [C] = [E] : [F]', why: 'HYP' },
@@ -302,6 +307,7 @@ export const BOOK5B = [
       G: [40, 290, 3, 60, 'r'], H: [40, 345, 3, 40, 'y'], K: [40, 400, 2, 50, 'b'],
       L: [460, 290, 3, 60, 'r'], M: [460, 345, 2, 75, 'y'], N: [460, 400, 2, 50, 'b'],
     },
+    tags: { A: '1ʳᵉ', B: '2ᵉ', C: '3ᵉ', D: '4ᵉ', E: '5ᵉ', F: '6ᵉ' },
     init: ['A', 'B', 'C', 'D', 'E', 'F'],
     steps: [
       { say: 'La proportion est troublée : A est à B comme E à F, et B à C comme D à E :', s: '[A] : [B] = [E] : [F] , [B] : [C] = [D] : [E]', why: 'HYP' },
@@ -319,9 +325,10 @@ export const BOOK5B = [
     line: { AG: [80, 120, [['A'], [80, 'r', 'B'], [40, 'y', 'G']]], DH: [80, 260, [['D'], [96, 'r', 'E'], [48, 'y', 'H']]] },
     one: { C: [80, 400, 50, 'b'], F: [80, 460, 60, 'k'] },
     comp: { AG: ['A', 'G', ['AB', 'BG'], 'r'], DH: ['D', 'H', ['DE', 'EH'], 'r'] },
+    tags: { AB: '1ʳᵉ', C: '2ᵉ', DE: '3ᵉ', F: '4ᵉ', BG: '5ᵉ', EH: '6ᵉ' },
     init: ['AG', 'DH', 'C', 'F'],
     steps: [
-      { say: 'La première est à la deuxième comme la troisième à la quatrième, et la cinquième à la deuxième comme la sixième à la quatrième :', s: '[AB] : [C] = [DE] : [F] , [BG] : [C] = [EH] : [F]', why: 'HYP' },
+      { say: 'La première [AB] est à la deuxième [C] comme la troisième [DE] à la quatrième [F], et la cinquième [BG] à la deuxième comme la sixième [EH] à la quatrième :', s: '[AB] : [C] = [DE] : [F] , [BG] : [C] = [EH] : [F]', why: 'HYP' },
       { say: 'Par raison inverse :', s: '[C] : [BG] = [F] : [EH]', why: 'VD13' },
       { say: 'Par raison d’égalité :', s: '[AB] : [BG] = [DE] : [EH]', why: 'V.22' },
       { say: 'Par composition de raison :', s: '[AG] : [BG] = [DH] : [EH]', why: 'V.18' },

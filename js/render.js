@@ -152,6 +152,13 @@ export function drawFigure(layer, fig, pts, st) {
       h('polygon', { points: P.map((p) => `${p.x},${p.y}`).join(' '), fill: col, class: cls, 'data-el': id }, layer);
     }
   }
+  // Livre V : repères « 1ʳᵉ », « 2ᵉ »… sous les grandeurs dont l'énoncé parle par leur rang.
+  for (const [id, txt] of Object.entries(fig.tags || {})) {
+    if (!leaves(fig, id).some((k) => st.visible.has(k))) continue;
+    const [p0, p1] = elemPoints(fig, pts, id);
+    const t = h('text', { x: (p0.x + p1.x) / 2, y: Math.max(p0.y, p1.y) + 30, class: 'ordtag', 'text-anchor': 'middle' }, layer);
+    t.textContent = txt;
+  }
   if (st.labels) {
     const used = new Set();
     for (const [id, e] of Object.entries(fig.elems)) {
@@ -165,6 +172,11 @@ export function drawFigure(layer, fig, pts, st) {
 
 /** Pictogramme SVG (chaîne) d'un élément de figure, à la manière de Byrne. */
 export function glyph(fig, pts, id) {
+  const g = glyphRaw(fig, pts, id);
+  return fig.bars ? g.replace('class="glyph"', 'class="glyph glyph-bar"') : g;
+}
+
+function glyphRaw(fig, pts, id) {
   if (id === 'R' || id === '2R') return rightGlyph(id === '2R' ? 2 : 1);
   const e = fig.elems[id];
   if (!e) return `<span class="glyph-missing">${id}</span>`;
