@@ -22,7 +22,8 @@ function row(tag, y, x0, start, bars) {
     const k = name || `_${tag}${i + 1}`;
     pts[k] = P(x, y);
     const id = `${tag}${i + 1}`;
-    elems[id] = S([prev, k], c);
+    // « … » : des points de suspension, à la place des copies qu'on ne dessine pas.
+    elems[id] = c === '…' ? S([prev, k], 'k', { dash: true }) : S([prev, k], c);
     ids.push(id);
     prev = k;
   });
@@ -259,6 +260,84 @@ const V1N = (() => {
   return f;
 })();
 
+const DOTS = [60, '…'];
+
+// V.2, prolongement : m copies, puis n copies, font m + n copies.
+const V2N = (() => {
+  const c = row('c', 80, 80, '_c0', [[50, 'r', '_c1']]);
+  const fr = row('f', 140, 80, '_f0', [[60, 'b', '_f1']]);
+  const rc = row('rc', 270, 80, '_rc0', [[50, 'r'], [50, 'r'], DOTS, [50, 'r', '_rc4'], [50, 'y'], DOTS, [50, 'y', '_rc7'], [50, 'y', '_rc8']]);
+  const rf = row('rf', 390, 80, '_rf0', [[60, 'b'], [60, 'b'], DOTS, [60, 'b', '_rf4'], [60, 'k'], DOTS, [60, 'k', '_rf7'], [60, 'k', '_rf8']]);
+  const f = bars([c, fr, rc, rf], {
+    C: ['_c0', '_c1', ['c1'], 'r'], F: ['_f0', '_f1', ['f1'], 'b'],
+    mC: ['_rc0', '_rc4', ['rc1', 'rc2', 'rc3', 'rc4'], 'r'], nC: ['_rc4', '_rc7', ['rc5', 'rc6', 'rc7'], 'y'],
+    mnC: ['_rc0', '_rc7', ['mC', 'nC'], 'r'], mnC1: ['_rc0', '_rc8', ['mnC', 'rc8'], 'r'],
+    mF: ['_rf0', '_rf4', ['rf1', 'rf2', 'rf3', 'rf4'], 'b'], nF: ['_rf4', '_rf7', ['rf5', 'rf6', 'rf7'], 'k'],
+    mnF: ['_rf0', '_rf7', ['mF', 'nF'], 'b'], mnF1: ['_rf0', '_rf8', ['mnF', 'rf8'], 'b'],
+  });
+  f.init = ['c1', 'f1', 'rc1', 'rc2', 'rc3', 'rc4', 'rf1', 'rf2', 'rf3', 'rf4'];
+  f.steps = [
+    { say: 'La première contient m fois la deuxième, et la troisième m fois la quatrième :', s: '[mC] = m × [C] , [mF] = m × [F]', why: 'HYP' },
+    { say: 'Si l’on ajoute une seule copie, de C d’un côté, de F de l’autre :', s: '[mC] + [C] = (m + 1) × [C] , [mF] + [F] = (m + 1) × [F]', why: 'TOUT' },
+    { say: 'Supposons la chose vraie quand on ajoute n copies :', show: ['rc5', 'rc6', 'rc7', 'rf5', 'rf6', 'rf7'], s: '[mnC] = (m + n) × [C] , [mnF] = (m + n) × [F]', why: 'HYP' },
+    { say: 'Ajoutons-en une de plus :', show: ['rc8', 'rf8'], s: '[mnC1] = [mnC] + [?C:F]', why: 'TOUT' },
+    { s: '[mnC1] = (m + n + 1) × [C]', why: 'TOUT' },
+    { s: '[mnF1] = (m + n + 1) × [?F:C]', why: 'TOUT' },
+    { say: 'Vraie pour une copie ajoutée, et passant de chaque nombre de copies au suivant, la proposition est vraie quel que soit le nombre de copies.', why: 'REC' },
+  ];
+  return f;
+})();
+
+// V.3, prolongement : n copies d'un multiple de B sont encore un multiple de B.
+const V3N = (() => {
+  const b = row('b', 70, 80, '_b0', [[30, 'r', '_b1']]);
+  const a = row('a', 70, 240, '_a0', [[30, 'r'], [30, 'r'], [40, '…'], [30, 'r', '_a4']]);
+  const d = row('d', 140, 80, '_d0', [[34, 'b', '_d1']]);
+  const c = row('c', 140, 240, '_c0', [[34, 'b'], [34, 'b'], [40, '…'], [34, 'b', '_c4']]);
+  const ra = row('ra', 280, 80, '_ra0', [[130, 'r'], DOTS, [130, 'r', '_ra3'], [130, 'r', '_ra4']]);
+  const rc = row('rc', 400, 80, '_rc0', [[142, 'b'], DOTS, [142, 'b', '_rc3'], [142, 'b', '_rc4']]);
+  const f = bars([b, a, d, c, ra, rc], {
+    B: ['_b0', '_b1', ['b1'], 'r'], A: ['_a0', '_a4', a.ids, 'r'], D: ['_d0', '_d1', ['d1'], 'b'], C: ['_c0', '_c4', c.ids, 'b'],
+    nA: ['_ra0', '_ra3', ['ra1', 'ra2', 'ra3'], 'r'], nA1: ['_ra0', '_ra4', ['nA', 'ra4'], 'r'],
+    nC: ['_rc0', '_rc3', ['rc1', 'rc2', 'rc3'], 'b'], nC1: ['_rc0', '_rc4', ['nC', 'rc4'], 'b'],
+  }, { gs: 0.3 });
+  f.init = ['b1', ...a.ids, 'd1', ...c.ids, 'ra1', 'ra2', 'ra3', 'rc1', 'rc2', 'rc3'];
+  f.steps = [
+    { say: 'A est le même multiple de B que C l’est de D :', s: '[A] = m × [B] , [C] = m × [D]', why: 'HYP' },
+    { say: 'Pour une seule copie de A et de C, ce sont A et C eux-mêmes : ils sont le même multiple de B et de D.', why: 'HYP' },
+    { say: 'Supposons que n copies de A et n copies de C soient le même multiple, disons k fois, de B et de D :', s: '[nA] = k × [B] , [nC] = k × [D]', why: 'HYP' },
+    { say: 'Ajoutons une copie de plus :', show: ['ra4', 'rc4'], s: '[nA1] = [nA] + [A] , [nC1] = [nC] + [C]', why: 'TOUT' },
+    { s: '[nA1] = k × [B] + m × [B] , [nC1] = k × [D] + m × [D]', why: 'NC2' },
+    { say: 'k fois, puis m fois de plus :', s: '[nA1] = (k + m) × [B]', why: 'V.2' },
+    { s: '[nC1] = (k + m) × [?D:B,C]', why: 'V.2' },
+    { say: 'Vraie pour une copie, et passant de chaque nombre de copies au suivant, la proposition est vraie quel que soit le nombre de copies.', why: 'REC' },
+  ];
+  return f;
+})();
+
+// V.5, prolongement : le reste est le même multiple du reste, pour tout nombre de fois.
+const V5N = (() => {
+  const cd = row('cd', 100, 80, 'C', [[50, 'r', 'F'], [40, 'b', 'D']]);
+  const m = row('m', 260, 80, '_m0', [[50, 'r'], [40, 'b'], [50, 'r'], [40, 'b'], DOTS, [50, 'r'], [40, 'b', '_m7'], [50, 'r'], [40, 'b', '_m9']]);
+  const f = bars([cd, m], {
+    CF: ['C', 'F', ['cd1'], 'r'], FD: ['F', 'D', ['cd2'], 'b'], CD: ['C', 'D', ['CF', 'FD'], 'r'],
+    mCD: ['_m0', '_m7', ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'], 'r'], P: ['_m7', '_m9', ['m8', 'm9'], 'r'],
+    mCD1: ['_m0', '_m9', ['mCD', 'P'], 'r'],
+  });
+  f.init = ['cd1', 'cd2', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'];
+  f.steps = [
+    { say: 'Le tout est m fois le tout, et la partie retranchée m fois la partie retranchée :', s: '[mCD] = m × [CD]', why: 'HYP' },
+    { say: 'Pour une seule fois, le tout est CD, la partie CF, et le reste est FD :', s: '[CD] − [CF] = [?FD:CF,CD]', why: 'NC3' },
+    { say: 'Supposons la chose vraie pour m fois : le reste est m fois FD.', s: 'm × [CD] − m × [CF] = m × [FD]', why: 'HYP' },
+    { say: 'Une fois de plus :', show: ['m8', 'm9'], s: '[mCD1] = [mCD] + [CD]', why: 'TOUT' },
+    { s: '(m + 1) × [CD] = m × [CD] + [CD] , (m + 1) × [CF] = m × [CF] + [CF]', why: 'TOUT' },
+    { say: 'Retranchons, de chaque part, la partie de la partie :', s: '(m + 1) × [CD] − (m + 1) × [CF] = m × [FD] + [?FD:CF,CD]', why: 'NC3' },
+    { s: '(m + 1) × [CD] − (m + 1) × [CF] = (m + 1) × [FD]', why: 'TOUT' },
+    { say: 'Vraie pour une fois, et passant de chaque nombre au suivant, la proposition est vraie pour un nombre quelconque de fois.', why: 'REC' },
+  ];
+  return f;
+})();
+
 export const BOOK5 = [
   ...BALANCES,
   {
@@ -270,9 +349,33 @@ export const BOOK5 = [
       done: 'Démontré pour tout nombre.',
     },
   },
-  { id: 'V.2', book: 5, n: 2, kind: 'theorem', fig: V2 },
-  { id: 'V.3', book: 5, n: 3, kind: 'theorem', fig: V3 },
+  {
+    id: 'V.2', book: 5, n: 2, kind: 'theorem', fig: V2,
+    ext: {
+      fig: V2N, reasons: ['REC'],
+      offer: 'Euclide ajoute deux copies à trois. Pour un nombre quelconque de copies ajoutées, il faut la récurrence.',
+      intro: 'Au-delà d’Euclide : m copies, puis n copies, font m + n copies, quel que soit n.',
+      done: 'Démontré pour tout nombre.',
+    },
+  },
+  {
+    id: 'V.3', book: 5, n: 3, kind: 'theorem', fig: V3,
+    ext: {
+      fig: V3N, reasons: ['REC'],
+      offer: 'Euclide prend trois copies d’un multiple. Pour un nombre quelconque de copies, il faut la récurrence, et V.2 à chaque pas.',
+      intro: 'Au-delà d’Euclide : des copies d’un multiple sont encore un multiple, quel que soit leur nombre.',
+      done: 'Démontré pour tout nombre.',
+    },
+  },
   { id: 'V.4', book: 5, n: 4, kind: 'theorem', fig: V4 },
-  { id: 'V.5', book: 5, n: 5, kind: 'theorem', fig: V5 },
+  {
+    id: 'V.5', book: 5, n: 5, kind: 'theorem', fig: V5,
+    ext: {
+      fig: V5N, reasons: ['REC'],
+      offer: 'Euclide raisonne sur trois fois. Pour un nombre quelconque de fois, il faut la récurrence.',
+      intro: 'Au-delà d’Euclide : le reste est m fois le reste, quel que soit m.',
+      done: 'Démontré pour tout nombre.',
+    },
+  },
   { id: 'V.6', book: 5, n: 6, kind: 'theorem', fig: V6 },
 ];

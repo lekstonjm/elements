@@ -134,7 +134,7 @@ export function drawFigure(layer, fig, pts, st) {
       // Livre V : une barre épaisse, un peu raccourcie pour que les copies se distinguent.
       const u = G.norm(G.sub(P[1], P[0])), q0 = G.add(P[0], G.mul(u, 1.5)), q1 = G.sub(P[1], G.mul(u, 1.5));
       // Les pointillés tiennent la place des copies qu'on ne dessine pas.
-      if (e.dash) h('line', { x1: q0.x + 8, y1: q0.y, x2: q1.x, y2: q1.y, stroke: col, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-dasharray': '0 16', class: cls, 'data-el': id }, layer);
+      if (e.dash) h('line', { x1: q0.x + 10, y1: q0.y, x2: q1.x - 8, y2: q1.y, stroke: col, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-dasharray': '0 16', class: cls, 'data-el': id }, layer);
       else h('line', { x1: q0.x, y1: q0.y, x2: q1.x, y2: q1.y, stroke: col, 'stroke-width': 14, 'stroke-linecap': 'butt', class: cls, 'data-el': id }, layer);
     } else if (e.t === 'seg') {
       h('line', {
