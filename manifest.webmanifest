@@ -1,0 +1,17 @@
+{
+  "name": "Les Éléments d’Euclide, à la manière d’Oliver Byrne",
+  "short_name": "Euclide",
+  "description": "Construire et démontrer les propositions d’Euclide avec les figures colorées d’Oliver Byrne.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3ead5",
+  "theme_color": "#f3ead5",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

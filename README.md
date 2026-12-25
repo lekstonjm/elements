@@ -129,3 +129,7 @@ Les tests :
   supposition réfutée ;
 - contrôlent qu’aucun leurre n’est juste par accident ;
 - vérifient que chaque étape de construction peut se faire avec l’outil proposé.
+
+## Installation (application)
+
+`manifest.webmanifest`, `icons/` et `sw.js` rendent le site installable sur téléphone et ordinateur (« Ajouter à l’écran d’accueil » / « Installer l’application ») et jouable hors ligne : le service worker sert le réseau d’abord, le cache sinon.
