@@ -338,3 +338,8 @@ line.hl { stroke-width: 8; }
 .book-nav a { color: var(--ink); text-decoration: none; border-bottom: 1.5px solid var(--red); padding: 0 .1rem; }
 .teacher.trial { margin: .8rem auto 0; max-width: 34rem; color: var(--ink); }
 .trial-banner { margin: 0; padding: .25rem .8rem; text-align: center; background: var(--yellow); color: var(--ink); font-family: var(--caps); font-size: .85rem; letter-spacing: .04em; }
+.ext-offer { margin-top: 1.2rem; padding: .8rem 1rem; border: 1.5px dashed var(--ink-2); text-align: left; }
+.ext-offer p { margin: 0 0 .6rem; }
+.ext-head { margin: 0 0 .8rem; padding: .5rem .8rem; border-left: 3px solid var(--ink-2); font-style: italic; }
+.cite-fam.fam-ext { border-color: var(--ink-2); border-style: dashed; }
+.reason.fam-ext { border-left-color: var(--ink-2); border-left-style: dashed; }

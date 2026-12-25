@@ -481,6 +481,7 @@ function figuresOf() {
   const out = [];
   for (const l of LEVELS) {
     if (l.fig) out.push({ level: l, fig: l.fig, pts: l.fig.pts });
+    if (l.ext) out.push({ level: { ...l, id: l.id + ' (prolongement)', extReasons: l.ext.reasons || [] }, fig: l.ext.fig, pts: l.ext.fig.pts });
     if (l.proof) {
       const t = mk(l.id);
       SOLUTIONS[l.id](t);
@@ -504,7 +505,7 @@ for (const { level, fig, pts } of figuresOf()) {
       }
     }
     for (const id of fig.init) assert.ok(fig.elems[id], `init : ${id}`);
-    const pool = new Set(reasonPool(level.ord));
+    const pool = new Set([...reasonPool(level.ord), ...(level.extReasons || [])]);
     for (const [i, st] of fig.steps.entries()) {
       const where = `${level.id} étape ${i + 1}`;
       for (const id of [...tokenIds(st.say), ...tokenIds(st.s), ...(st.show || []), ...(st.add || []), ...(st.build?.need || [])]) {

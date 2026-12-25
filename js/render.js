@@ -133,7 +133,9 @@ export function drawFigure(layer, fig, pts, st) {
     if (e.t === 'seg' && fig.bars) {
       // Livre V : une barre épaisse, un peu raccourcie pour que les copies se distinguent.
       const u = G.norm(G.sub(P[1], P[0])), q0 = G.add(P[0], G.mul(u, 1.5)), q1 = G.sub(P[1], G.mul(u, 1.5));
-      h('line', { x1: q0.x, y1: q0.y, x2: q1.x, y2: q1.y, stroke: col, 'stroke-width': 14, 'stroke-linecap': 'butt', class: cls, 'data-el': id }, layer);
+      // Les pointillés tiennent la place des copies qu'on ne dessine pas.
+      if (e.dash) h('line', { x1: q0.x + 8, y1: q0.y, x2: q1.x, y2: q1.y, stroke: col, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-dasharray': '0 16', class: cls, 'data-el': id }, layer);
+      else h('line', { x1: q0.x, y1: q0.y, x2: q1.x, y2: q1.y, stroke: col, 'stroke-width': 14, 'stroke-linecap': 'butt', class: cls, 'data-el': id }, layer);
     } else if (e.t === 'seg') {
       h('line', {
         x1: P[0].x, y1: P[0].y, x2: P[1].x, y2: P[1].y, stroke: col, 'stroke-width': e.dash ? 3 : 5.5,
@@ -224,6 +226,7 @@ export function glyph(fig, pts, id) {
     const Q = P.map((p) => tr(G.mul(p, s)));
     if (q.t === 'seg' && fig.bars) {
       const u = G.norm(G.sub(Q[1], Q[0])), a0 = G.add(Q[0], G.mul(u, 0.8)), a1 = G.sub(Q[1], G.mul(u, 0.8));
+      if (q.dash) return `<line x1="${fmt(a0.x + 3)}" y1="${fmt(a0.y)}" x2="${fmt(a1.x)}" y2="${fmt(a1.y)}" stroke="${COLORS[q.c]}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 6"/>`;
       return `<line x1="${fmt(a0.x)}" y1="${fmt(a0.y)}" x2="${fmt(a1.x)}" y2="${fmt(a1.y)}" stroke="${COLORS[q.c]}" stroke-width="8"/>`;
     }
     if (q.t === 'seg') {

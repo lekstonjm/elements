@@ -235,9 +235,41 @@ const V6 = (() => {
   return f;
 })();
 
+// V.1, prolongement : pour un nombre quelconque de fois, par récurrence.
+const V1N = (() => {
+  const e = row('e', 90, 80, '_e0', [[60, 'r', '_e1'], [50, 'b', '_f1']]);
+  // n fois E : deux copies, des points de suspension, une dernière copie ; puis une copie de plus.
+  const ne = row('ne', 230, 80, '_ne0', [[60, 'r'], [60, 'r'], [70, 'k'], [60, 'r', '_ne4'], [60, 'r', '_ne5']]);
+  const nf = row('nf', 350, 80, '_nf0', [[50, 'b'], [50, 'b'], [70, 'k'], [50, 'b', '_nf4'], [50, 'b', '_nf5']]);
+  ne.elems.ne3.dash = true; nf.elems.nf3.dash = true;
+  const f = bars([e, ne, nf], {
+    E: ['_e0', '_e1', ['e1'], 'r'], F: ['_e1', '_f1', ['e2'], 'b'], EF: ['_e0', '_f1', ['E', 'F'], 'r'],
+    nE: ['_ne0', '_ne4', ['ne1', 'ne2', 'ne3', 'ne4'], 'r'], nE1: ['_ne0', '_ne5', ['nE', 'ne5'], 'r'],
+    nF: ['_nf0', '_nf4', ['nf1', 'nf2', 'nf3', 'nf4'], 'b'], nF1: ['_nf0', '_nf5', ['nF', 'nf5'], 'b'],
+  });
+  f.init = ['e1', 'e2', 'ne1', 'ne2', 'ne3', 'ne4', 'nf1', 'nf2', 'nf3', 'nf4'];
+  f.steps = [
+    { say: 'Pour une seule fois, la chose est évidente :', s: '[E] + [F] = [?EF:E,F]', why: 'TOUT' },
+    { say: 'Supposons-la vraie pour un certain nombre de fois, n (les pointillés tiennent la place des copies qu’on ne dessine pas) :', s: '[nE] + [nF] = n × [EF]', why: 'HYP' },
+    { say: 'Ajoutons une fois de plus E d’un côté, F de l’autre :', show: ['ne5', 'nf5'], s: '[nE1] + [nF1] = [nE] + [nF] + [E] + [F]', why: 'TOUT' },
+    { s: '[nE1] + [nF1] = n × [EF] + [?EF:E,F]', why: 'NC2' },
+    { say: 'n fois, et une fois de plus :', s: '[nE1] + [nF1] = (n + 1) × [EF]', why: 'TOUT' },
+    { say: 'Vraie pour une fois, et passant de chaque nombre au suivant, la proposition est vraie pour un nombre quelconque de fois.', why: 'REC' },
+  ];
+  return f;
+})();
+
 export const BOOK5 = [
   ...BALANCES,
-  { id: 'V.1', book: 5, n: 1, kind: 'theorem', fig: V1 },
+  {
+    id: 'V.1', book: 5, n: 1, kind: 'theorem', fig: V1,
+    ext: {
+      fig: V1N, reasons: ['REC'],
+      offer: 'Euclide raisonne sur trois copies, comme si le nombre importait peu. Le démontrer pour un nombre quelconque demande un principe qu’il n’énonce pas : la récurrence.',
+      intro: 'Au-delà d’Euclide : la même proposition, pour un nombre quelconque de copies, par récurrence.',
+      done: 'Démontré pour tout nombre.',
+    },
+  },
   { id: 'V.2', book: 5, n: 2, kind: 'theorem', fig: V2 },
   { id: 'V.3', book: 5, n: 3, kind: 'theorem', fig: V3 },
   { id: 'V.4', book: 5, n: 4, kind: 'theorem', fig: V4 },

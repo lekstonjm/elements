@@ -264,6 +264,8 @@ for (const [k, t] of Object.entries(NOTIONS)) {
   const label = { TOUT: 'N.C. (le tout)', DBL: 'N.C. (doubles)', MOIT: 'N.C. (moitiés)', INEGA: 'N.C. (inégaux +)', INEGR: 'N.C. (inégaux −)', PLUS: 'N.C. (à plus forte raison)' }[k] || 'N.C. ' + k.slice(2);
   REASONS[k] = { label, text: t, family: 'nc' };
 }
+// Au-delà d'Euclide : citée seulement dans les prolongements.
+REASONS.REC = { label: 'Récurrence', text: 'Si une propriété est vraie pour un, et que, vraie pour un nombre, elle l’est pour le suivant, elle est vraie pour tout nombre. (Ce principe n’est pas dans Euclide : on l’énonce au XVIIᵉ siècle.)', family: 'ext', ord: 1e9 };
 REASONS.HYP = { label: 'Hyp.', text: 'Hypothèse : c’est ce qui est donné, ou ce que l’on suppose.', family: 'hyp' };
 for (const [b, B] of Object.entries(BOOKS)) {
   for (let n = 1; n < B.props.length; n++) {

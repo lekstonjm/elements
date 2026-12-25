@@ -88,7 +88,7 @@ export class ProofPlayer {
     this.idx = 0;
     this.done = [];
     this.mistakes = 0;
-    this.pool = reasonPool(ui.level.ord);
+    this.pool = ui.pool || reasonPool(ui.level.ord);
     this.panel = ui.panel;
     this.panel.innerHTML = '<ol class="steps"></ol><div class="current"></div>';
     this.stepsEl = this.panel.querySelector('.steps');
@@ -308,11 +308,12 @@ export class ProofPlayer {
     add('Postulats', 'post', of('post'));
     add('Notions communes', 'nc', of('nc'));
     for (const b of books) add('Propositions' + (many ? ' ' + R[b] : ''), 'prop', of('prop', b));
+    add('Au-delà d’Euclide', 'ext', of('ext'));
     const short = (k) => {
       const r = REASONS[k];
       if (r.family === 'prop') return String(r.n);
       if (r.family === 'hyp') return 'Hyp.';
-      return { TOUT: 'le tout', DBL: 'doubles', MOIT: 'moitiés' }[k] || r.label.replace(/^.*?(\d+)$/, '$1');
+      return { TOUT: 'le tout', DBL: 'doubles', MOIT: 'moitiés', REC: 'récurrence', INEGA: 'inégaux +', INEGR: 'inégaux −', PLUS: 'à plus forte raison' }[k] || r.label.replace(/^.*?(\d+)$/, '$1');
     };
     let h = '<div class="cite">';
     for (const [name, f, ks] of groups) {

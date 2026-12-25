@@ -3,7 +3,7 @@ import { Board } from './board.js';
 import { checkGoal, sceneFromGiven } from './scene.js';
 import { TOOLS, BASE_TOOLS, TOOL_ORDER, ICONS } from './tools.js';
 import { LEVELS, toolsFor } from './data/levels.js';
-import { ROMAN, propText } from './data/reasons.js';
+import { ROMAN, propText, reasonPool } from './data/reasons.js';
 import { ProofPlayer } from './proof.js';
 import { COLORS } from './render.js';
 import { Balance } from './balance.js';
@@ -209,7 +209,7 @@ export class LevelScreen {
   }
 
   // ---------------------------------------------------- démonstration --
-  startProof(fig, pts) {
+  startProof(fig, pts, { pool = null, onDone = null } = {}) {
     this.inProof = true;
     this.levelEl.classList.add('reading');
     this.toolbar(null);
@@ -238,19 +238,39 @@ export class LevelScreen {
       labels: () => this.labels,
       hard: () => !!this.store.settings.hard,
       toolbar: (tools) => this.toolbar(tools),
+      pool,
     }, fig, pts, {
-      onDone: (mistakes) => {
+      onDone: onDone || ((mistakes) => {
         this.hardDone = !!this.store.settings.hard;
         const s = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
         this.finish(this.buildStars ? Math.min(s, this.buildStars) : s, mistakes);
+      }),
+    });
+  }
+
+  /** Prolongement (au-delà d'Euclide) : une seconde démonstration, facultative. */
+  startExtension() {
+    const ext = this.level.ext;
+    this.startProof(ext.fig, ext.fig.pts, {
+      pool: [...reasonPool(this.level.ord), ...(ext.reasons || [])],
+      onDone: () => {
+        const box = document.createElement('div');
+        box.className = 'qed ext-done';
+        box.innerHTML = `<p class="qed-text">${ext.done}</p>
+          <div class="actions"><a class="btn" href="#/">Sommaire</a>${this.nextLink()}</div>`;
+        this.work.appendChild(box);
+        box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       },
     });
+    this.work.querySelector('.how')?.removeAttribute('open');
+    const head = document.createElement('p');
+    head.className = 'ext-head';
+    head.innerHTML = `<b>Prolongement.</b> ${ext.intro}`;
+    this.work.insertBefore(head, this.work.firstChild);
   }
 
   finish(stars, mistakes = null) {
     this.store.solve(this.level.id, stars, this.hardDone);
-    const i = LEVELS.indexOf(this.level);
-    const next = LEVELS[i + 1];
     const qed = { problem: 'Ce qu’il fallait faire.', theorem: 'Ce qu’il fallait démontrer.', balance: 'Ce qu’il fallait voir.' }[this.level.kind];
     const box = document.createElement('div');
     box.className = 'qed';
@@ -262,11 +282,19 @@ export class LevelScreen {
       ${mistakes !== null ? `<p class="small">${mistakes === 0 ? 'Sans une seule erreur.' : mistakes + ' erreur' + (mistakes > 1 ? 's' : '') + '.'}</p>` : ''}
       <div class="actions">
         <a class="btn" href="#/">Sommaire</a>
-        ${next ? `<a class="btn primary" href="#/p/${next.id}">${next.book !== this.level.book ? 'Livre ' + ROMAN[next.book] + ', ' + levelName(next).toLowerCase() : levelName(next)} →</a>` : ''}
+        ${this.nextLink()}
       </div>
-      ${this.unlockNote()}`;
+      ${this.unlockNote()}
+      ${this.level.ext ? `<div class="ext-offer"><p><b>Prolongement</b> — ${this.level.ext.offer}</p><button class="btn ext-go">Démontrer le prolongement</button></div>` : ''}`;
     this.work.appendChild(box);
+    box.querySelector('.ext-go')?.addEventListener('click', () => this.startExtension());
     box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  nextLink() {
+    const next = LEVELS[LEVELS.indexOf(this.level) + 1];
+    if (!next) return '';
+    return `<a class="btn primary" href="#/p/${next.id}">${next.book !== this.level.book ? 'Livre ' + ROMAN[next.book] + ', ' + levelName(next).toLowerCase() : levelName(next)} →</a>`;
   }
 
   unlockNote() {
