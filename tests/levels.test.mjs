@@ -704,3 +704,17 @@ test('I.23 : une construction aux rayons intervertis est refusée, avec un messa
   const lv = LEVELS.find((l) => l.id === 'I.23');
   assert.ok(lv.near(makeQuery(t.S, t.S.evaluate())));
 });
+
+// Pas de cas particulier trompeur : deux droites données sont égales, ou nettement différentes.
+test('constructions : pas de droites données presque égales', () => {
+  for (const l of LEVELS.filter((l) => l.kind === 'problem')) {
+    const P = l.given.pts, len = (s) => Math.hypot(P[s.p][0] - P[s.q][0], P[s.p][1] - P[s.q][1]);
+    const hid = new Set(l.given.hidden || []);
+    // Une demi-droite (prolongée, ou dont un bout est caché) n'a pas de longueur à comparer.
+    const ls = (l.given.lines || []).filter((s) => !s.ext && !hid.has(s.p) && !hid.has(s.q)).map((s) => [s.p + s.q, len(s)]);
+    for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++) {
+      const r = Math.max(ls[i][1], ls[j][1]) / Math.min(ls[i][1], ls[j][1]);
+      assert.ok(r < 1.001 || r > 1.06, `${l.id} : ${ls[i][0]} et ${ls[j][0]} presque égales (${ls[i][1].toFixed(0)}, ${ls[j][1].toFixed(0)})`);
+    }
+  }
+});

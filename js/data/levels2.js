@@ -99,7 +99,7 @@ const F48 = (() => {
 })();
 
 const F18 = (() => {
-  const p = { A: P(300, 170), B: P(200, 450), C: P(700, 450) };
+  const p = { A: P(350, 200), B: P(200, 450), C: P(700, 450) };
   p.D = along(p.A, p.C, G.dist(p.A, p.B));
   return p;
 })();
@@ -172,7 +172,7 @@ export const MORE_LEVELS = [
   {
     id: 'I.8', n: 8, kind: 'theorem',
     fig: {
-      pts: { A: P(230, 170), B: P(110, 440), C: P(360, 440), D: P(650, 170), E: P(530, 440), F: P(780, 440) },
+      pts: { A: P(190, 170), B: P(110, 440), C: P(360, 440), D: P(610, 170), E: P(530, 440), F: P(780, 440) },
       elems: {
         AB: S('AB', 'r'), AC: S('AC', 'b'), BC: S('BC', 'y'), DE: S('DE', 'r'), DF: S('DF', 'b'), EF: S('EF', 'y'),
         aA: A('BAC', 'k', 32), aD: A('EDF', 'k', 32), aE: A('DEF', 'b', 32), aF: A('DFE', 'r', 32),
@@ -282,7 +282,7 @@ export const MORE_LEVELS = [
   {
     id: 'I.19', n: 19, kind: 'theorem',
     fig: {
-      pts: { A: P(300, 170), B: P(200, 450), C: P(700, 450) },
+      pts: { A: P(350, 200), B: P(200, 450), C: P(700, 450) },
       elems: {
         AB: S('AB', 'r'), AC: S('AC', 'b'), BC: S('BC', 'k'),
         aABC: A('ABC', 'k', 44), aACB: A('ACB', 'b', 44),
@@ -398,7 +398,7 @@ export const MORE_LEVELS = [
   {
     id: 'I.26', n: 26, kind: 'theorem',
     fig: {
-      pts: { A: P(230, 170), B: P(110, 450), C: P(380, 450), D: P(650, 170), E: P(530, 450), F: P(800, 450), G: at(P(110, 450), P(230, 170), 0.7) },
+      pts: { A: P(190, 170), B: P(110, 450), C: P(380, 450), D: P(610, 170), E: P(530, 450), F: P(800, 450), G: at(P(110, 450), P(190, 170), 0.7) },
       elems: {
         AB0: S('AB', 'r'), AC: S('AC', 'b'), BC: S('BC', 'y'), DE: S('DE', 'r'), DF: S('DF', 'b'), EF: S('EF', 'y'),
         GB: S('GB', 'k'), GC: S('GC', 'k', { dash: true }),
@@ -575,7 +575,7 @@ export const MORE_LEVELS = [
   {
     id: 'I.39', n: 39, kind: 'theorem',
     fig: {
-      pts: { B: P(250, 460), C: P(580, 460), A: P(340, 220), D: P(520, 220), E: at(P(250, 460), P(520, 220), 0.8) },
+      pts: { B: P(250, 460), C: P(580, 460), A: P(300, 220), D: P(480, 220), E: at(P(250, 460), P(480, 220), 0.8) },
       elems: {
         BC: S('BC', 'y'), AB: S('AB', 'r'), AC: S('AC', 'r'), DB: S('DB', 'b'), DC: S('DC', 'b'),
         AD: S('AD', 'k', { dash: true }), AE: S('AE', 'k', { dash: true }), EC: S('EC', 'k'),
@@ -617,7 +617,7 @@ export const MORE_LEVELS = [
   {
     id: 'I.42', n: 42, kind: 'problem',
     given: {
-      pts: { A: [170, 170], B: [90, 430], C: [350, 430], D: [560, 500], E: [800, 500], F: [650, 360] },
+      pts: { A: [150, 170], B: [90, 430], C: [390, 430], D: [560, 500], E: [800, 500], F: [680, 350] },
       lines: [{ p: 'A', q: 'B', c: 'r' }, { p: 'A', q: 'C', c: 'b' }, { p: 'B', q: 'C', c: 'y' }, { p: 'D', q: 'E', c: 'k' }, { p: 'D', q: 'F', c: 'k' }],
       angles: [['E', 'D', 'F', 'y', 46]],
     },
@@ -659,7 +659,7 @@ export const MORE_LEVELS = [
   {
     id: 'I.44', n: 44, kind: 'problem',
     given: {
-      pts: { A: [300, 330], B: [450, 330], T: [110, 110], U: [60, 230], V: [200, 230], D: [600, 560], E: [800, 560], F: [690, 450] },
+      pts: { A: [340, 330], B: [450, 330], T: [100, 80], U: [60, 230], V: [200, 230], D: [600, 560], E: [800, 560], F: [680, 470] },
       lines: [{ p: 'A', q: 'B', c: 'r' }, { p: 'T', q: 'U', c: 'b' }, { p: 'T', q: 'V', c: 'b' }, { p: 'U', q: 'V', c: 'b' },
         { p: 'D', q: 'E', c: 'k' }, { p: 'D', q: 'F', c: 'k' }],
       angles: [['E', 'D', 'F', 'y', 46]],
@@ -681,7 +681,7 @@ export const MORE_LEVELS = [
   {
     id: 'I.45', n: 45, kind: 'problem',
     given: {
-      pts: { A: [167, 278], B: [111, 470], C: [311, 510], D: [351, 302], E: [600, 560], F: [800, 560], G: [690, 440] },
+      pts: { A: [150, 260], B: [110, 490], C: [380, 500], D: [430, 330], E: [600, 560], F: [800, 560], G: [690, 440] },
       lines: [{ p: 'A', q: 'B', c: 'r' }, { p: 'B', q: 'C', c: 'b' }, { p: 'C', q: 'D', c: 'y' }, { p: 'D', q: 'A', c: 'k' },
         { p: 'E', q: 'F', c: 'k' }, { p: 'E', q: 'G', c: 'k' }],
       angles: [['F', 'E', 'G', 'y', 46]],

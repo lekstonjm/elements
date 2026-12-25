@@ -53,7 +53,7 @@ export const BOOK4 = [
   {
     id: 'IV.1', book: 4, n: 1, kind: 'problem',
     given: {
-      pts: { O: [400, 320], R: [600, 320], D: [690, 590], E: [870, 520] },
+      pts: { O: [400, 320], R: [600, 320], D: [620, 600], E: [890, 510] },
       circles: [{ c: 'O', p: 'R' }], hidden: ['O', 'R'], lines: [{ p: 'D', q: 'E', c: 'r' }],
     },
     par: 2,
@@ -72,7 +72,7 @@ export const BOOK4 = [
   {
     id: 'IV.2', book: 4, n: 2, kind: 'problem',
     given: {
-      pts: { O: [300, 330], R: [490, 330], D: [700, 170], E: [580, 450], F: [840, 450] },
+      pts: { O: [300, 330], R: [490, 330], D: [640, 170], E: [580, 450], F: [840, 450] },
       circles: [{ c: 'O', p: 'R' }], hidden: ['O', 'R'], lines: tri('D', 'E', 'F'),
       angles: [['E', 'D', 'F', 'r', 30], ['D', 'E', 'F', 'b', 30], ['E', 'F', 'D', 'y', 30]],
     },
@@ -96,7 +96,7 @@ export const BOOK4 = [
   {
     id: 'IV.3', book: 4, n: 3, kind: 'problem',
     given: {
-      pts: { K: [300, 330], R: [420, 330], D: [690, 230], E: [600, 440], F: [800, 440], G: [530, 440], H: [870, 440] },
+      pts: { K: [300, 330], R: [420, 330], D: [660, 230], E: [600, 440], F: [800, 440], G: [530, 440], H: [870, 440] },
       circles: [{ c: 'K', p: 'R' }], hidden: ['R'], still: ['D', 'E', 'F', 'G', 'H'],
       lines: [...tri('D', 'E', 'F'), { p: 'G', q: 'E', c: 'k' }, { p: 'F', q: 'H', c: 'k' }],
       angles: [['D', 'E', 'G', 'b', 26], ['D', 'F', 'H', 'y', 26]],
@@ -122,7 +122,7 @@ export const BOOK4 = [
   // ------------------------------------------------------------------ IV.4
   {
     id: 'IV.4', book: 4, n: 4, kind: 'problem',
-    given: { pts: { A: [200, 520], B: [740, 520], C: [460, 140] }, lines: [{ p: 'A', q: 'B', c: 'r' }, { p: 'B', q: 'C', c: 'b' }, { p: 'C', q: 'A', c: 'y' }] },
+    given: { pts: { A: [160, 520], B: [740, 520], C: [330, 170] }, lines: [{ p: 'A', q: 'B', c: 'r' }, { p: 'B', q: 'C', c: 'b' }, { p: 'C', q: 'A', c: 'y' }] },
     par: 4,
     goal(Qy) { const { A: a, B: b, C: c } = Qy.P; return inscribedCircle(Qy, [a, b, c]); },
     hints: [

@@ -149,7 +149,7 @@ export const LEVELS = [
   {
     id: 'I.4', n: 4, kind: 'theorem',
     fig: {
-      pts: { A: P(210, 170), B: P(100, 440), C: P(350, 440), D: P(610, 170), E: P(500, 440), F: P(750, 440) },
+      pts: { A: P(170, 170), B: P(100, 440), C: P(350, 440), D: P(570, 170), E: P(500, 440), F: P(750, 440) },
       elems: {
         AB: S('AB', 'r'), AC: S('AC', 'b'), BC: S('BC', 'y'),
         DE: S('DE', 'r'), DF: S('DF', 'b'), EF: S('EF', 'y'),
@@ -212,7 +212,7 @@ export const LEVELS = [
   {
     id: 'I.9', n: 9, kind: 'problem',
     given: {
-      pts: { A: [230, 470], B: [740, 470], C: [230 + 520 * Math.cos(0.9), 470 - 520 * Math.sin(0.9)] },
+      pts: { A: [230, 470], B: [740, 470], C: [230 + 330 * Math.cos(0.9), 470 - 330 * Math.sin(0.9)] },
       lines: [{ p: 'A', q: 'B', c: 'r' }, { p: 'A', q: 'C', c: 'b' }],
       angles: [['B', 'A', 'C', 'y', 60]],
     },
@@ -440,7 +440,7 @@ export const LEVELS = [
   {
     id: 'I.32', n: 32, kind: 'theorem',
     fig: {
-      pts: { A: P(330, 170), B: P(200, 450), C: P(560, 450), D: P(800, 450), E: P(670.5, 212) },
+      pts: { A: P(290, 170), B: P(200, 450), C: P(560, 450), D: P(800, 450), E: P(636.5, 212) },
       elems: {
         AB: S('AB', 'b'), AC: S('AC', 'y'), BC: S('BC', 'r'),
         CD: S('CD', 'k', { dash: true }), CE: S('CE', 'b', { dash: true }),

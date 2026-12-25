@@ -314,7 +314,7 @@ export const BOOK2 = [
     id: 'II.12', book: 2, n: 12, kind: 'theorem',
     fig: fin({
       gs: 0.15,
-      pts: { C: P(150, 450), A: P(450, 450), D: P(600, 450), B: P(600, 200) },
+      pts: { C: P(100, 450), A: P(450, 450), D: P(600, 450), B: P(600, 200) },
       elems: {
         CA: S('CA', 'r'), AB: S('AB', 'b'), CB: S('CB', 'y'), AD: S('AD', 'k', { dash: true }), DB: S('DB', 'k', { dash: true }),
         CD: S('CD', 'k', { parts: ['CA', 'AD'] }),
@@ -362,7 +362,7 @@ export const BOOK2 = [
   {
     id: 'II.14', book: 2, n: 14, kind: 'problem',
     given: {
-      pts: { T: [150, 150], U: [100, 330], V: [330, 330] },
+      pts: { T: [120, 150], U: [100, 330], V: [330, 330] },
       lines: [{ p: 'T', q: 'U', c: 'b' }, { p: 'T', q: 'V', c: 'b' }, { p: 'U', q: 'V', c: 'b' }],
     },
     par: 8,

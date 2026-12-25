@@ -841,7 +841,7 @@ export const BOOK3 = [
   {
     id: 'III.34', book: 3, n: 34, kind: 'problem',
     given: {
-      pts: { O: [360, 340], R: [560, 340], V: [660, 560], S1: [860, 560], S2: [760, 450] },
+      pts: { O: [360, 340], R: [560, 340], V: [660, 560], S1: [890, 560], S2: [760, 450] },
       circles: [{ c: 'O', p: 'R' }], hidden: ['R'],
       lines: [{ p: 'V', q: 'S1', c: 'k' }, { p: 'V', q: 'S2', c: 'k' }],
       angles: [['S1', 'V', 'S2', 'y', 40]],
