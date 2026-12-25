@@ -682,3 +682,13 @@ test('I.13 : la perpendiculaire avec l’outil', () => {
   TOOLS.perp.apply(S, S.evaluate(), [{ id: 'fCD', t: 0.5 }, 'pB'], 'k');
   assert.ok(buildDone(fig, pts, S, ['BE']));
 });
+
+// Le déploiement doit publier tout ce dont la page a besoin (manifeste, icônes, service worker).
+import { readFileSync as rf, existsSync } from 'node:fs';
+test('le déploiement copie les fichiers de l’application installable', () => {
+  const wf = rf(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8');
+  const cp = wf.match(/cp -r ([^\n]+) _site\//)[1].split(/\s+/);
+  for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'icons', 'css', 'js']) assert.ok(cp.includes(f), `${f} n’est pas déployé`);
+  const m = JSON.parse(rf(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+  for (const i of m.icons) assert.ok(existsSync(new URL('../' + i.src, import.meta.url)), i.src);
+});
