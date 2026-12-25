@@ -205,6 +205,7 @@ export const DEFINITIONS5 = {
   VD14: 'Composition de raison : prendre l’antécédent avec le conséquent, comme une seule grandeur, au conséquent.',
   VD15: 'Division de raison : prendre l’excès de l’antécédent sur le conséquent, au conséquent.',
   VD16: 'Conversion de raison : prendre l’antécédent à l’excès de l’antécédent sur le conséquent.',
+  VD18: 'Proportion troublée : de trois grandeurs et d’autres en même nombre, l’antécédent est au conséquent dans les premières comme l’antécédent au conséquent dans les secondes, et le conséquent à une autre grandeur dans les premières comme une autre grandeur à l’antécédent dans les secondes.',
   VD17: 'Raison d’égalité : de plusieurs grandeurs, et d’autres en même nombre qui, prises deux à deux, sont en même rapport, la première est à la dernière dans les premières comme la première à la dernière dans les secondes.',
 };
 
