@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as G from '../js/geom.js';
-import { Scene, checkGoal, resolvePoint, intersections, sceneFromGiven } from '../js/scene.js';
+import { Scene, checkGoal, resolvePoint, intersections, sceneFromGiven, makeQuery } from '../js/scene.js';
 import { TOOLS, BASE_TOOLS, TOOL_ORDER } from '../js/tools.js';
 import { LEVELS, LEVEL_BY_ID, toolsFor } from '../js/data/levels.js';
 import { REASONS, reasonPool } from '../js/data/reasons.js';
@@ -691,4 +691,16 @@ test('le déploiement copie les fichiers de l’application installable', () => 
   for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'icons', 'css', 'js']) assert.ok(cp.includes(f), `${f} n’est pas déployé`);
   const m = JSON.parse(rf(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
   for (const i of m.icons) assert.ok(existsSync(new URL('../' + i.src, import.meta.url)), i.src);
+});
+
+test('I.23 : une construction aux rayons intervertis est refusée, avec un message', () => {
+  const t = mk('I.23'), a = t.at('A'), b = t.at('B');
+  t.use('compass', [t.id('D'), t.id('E'), t.id('A')]); const c1 = t.lastCircle();
+  const Gid = t.pt(G.add(a, G.mul(G.norm(G.sub(b, a)), G.dist(t.at('D'), t.at('E')))));
+  t.use('compass', [t.id('D'), t.id('F'), Gid]); const c2 = t.lastCircle();
+  const K = t.inter(c1, c2, (ps) => ps.find((p) => p.y < 470));
+  t.use('segment', [t.id('A'), K]);
+  assert.equal(t.solved(), null);
+  const lv = LEVELS.find((l) => l.id === 'I.23');
+  assert.ok(lv.near(makeQuery(t.S, t.S.evaluate())));
 });

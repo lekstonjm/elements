@@ -1,6 +1,6 @@
 // Écran d'une proposition : planche à gauche, page à droite.
 import { Board } from './board.js';
-import { checkGoal, sceneFromGiven } from './scene.js';
+import { checkGoal, sceneFromGiven, makeQuery } from './scene.js';
 import { TOOLS, BASE_TOOLS, TOOL_ORDER, ICONS } from './tools.js';
 import { LEVELS, toolsFor } from './data/levels.js';
 import { ROMAN, propText, reasonPool } from './data/reasons.js';
@@ -151,6 +151,7 @@ export class LevelScreen {
     this.hintIdx = 0;
     this.work.innerHTML = `
       <div class="status"><span class="moves"></span></div>
+      <p class="near" hidden></p>
       <div class="hints"></div>
       <div class="actions">
         <button class="btn hint-btn">Indice</button>
@@ -182,7 +183,13 @@ export class LevelScreen {
   afterMove() {
     this.updateMoves();
     const bind = checkGoal(this.board.scene, this.level.goal);
-    if (!bind) return;
+    if (!bind) {
+      // Une tentative presque juste : dire ce qui cloche, sans donner la solution.
+      const near = this.work.querySelector('.near'), sc = this.board.scene;
+      const msg = this.level.near ? this.level.near(makeQuery(sc, sc.evaluate())) : null;
+      if (near) { near.hidden = !msg; near.textContent = msg || ''; }
+      return;
+    }
     const moves = this.board.moves, par = this.level.par;
     this.buildStars = moves <= par ? 3 : moves <= par + 2 ? 2 : 1;
     this.board.setScene(this.board.scene, { tools: [], givenLines: 'full', angles: this.level.given.angles });

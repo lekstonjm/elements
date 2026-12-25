@@ -346,3 +346,4 @@ line.hl { stroke-width: 8; }
 .ordtag { font-style: italic; font-size: 19px; fill: var(--ink-2); }
 /* Livre V : dans les phrases, les barres gardent leur taille naturelle. */
 .proof .say .glyph.glyph-bar { height: auto; vertical-align: middle; }
+.near { margin: .2em 0 .8em; padding: .5em .8em; border-left: 3px solid var(--red); font-style: italic; }

@@ -372,7 +372,8 @@ export const LEVELS = [
   {
     id: 'I.23', n: 23, kind: 'problem',
     given: {
-      pts: { D: [110, 300], E: [320, 300], F: [200, 140], A: [420, 470], B: [640, 470] },
+      // Côtés nettement inégaux (rouge 210, bleu 130, EF 266) : pas de cas particulier trompeur.
+      pts: { D: [140, 300], E: [350, 300], F: [117.4, 172], A: [420, 470], B: [640, 470] },
       lines: [{ p: 'D', q: 'E', c: 'r' }, { p: 'D', q: 'F', c: 'b' }, { p: 'A', q: 'B', c: 'k', ext: [false, true] }],
       angles: [['E', 'D', 'F', 'y', 46]],
       hidden: ['B'], // B ne donne que la direction de la demi-droite
@@ -383,10 +384,16 @@ export const LEVELS = [
       const th = G.angleAt(E, D, F), w = G.norm(G.sub(B, A));
       return raysFrom(Q, A).some((u) => Math.abs(G.angleBetween(u, w) - th) < 1e-4) ? {} : null;
     },
+    near(Q) {
+      const { A, B } = Q.P, w = G.norm(G.sub(B, A));
+      const other = raysFrom(Q, A).filter((u) => G.angleBetween(u, w) > 1e-3);
+      if (!other.length) return null;
+      return 'L’angle tracé en A n’est pas égal à l’angle jaune. Le triangle construit en A doit avoir les trois côtés du triangle DEF : la droite rouge, la droite bleue, et la distance de E à F.';
+    },
     hints: [
       'Reporte la droite rouge sur la demi-droite noire à partir de A (outil Compas) : point G.',
-      'Décris le cercle de centre A de rayon la droite bleue.',
-      'Décris le cercle de centre G de rayon égal à la distance des extrémités des deux côtés de l’angle donné.',
+      'Décris le cercle de centre A de rayon la droite bleue (et non la rouge : elle est déjà reportée).',
+      'Décris le cercle de centre G de rayon EF : la distance entre les bouts libres des deux côtés de l’angle (le troisième côté du triangle DEF, qui n’est pas tracé).',
       'Joins A à l’intersection de ces cercles : le triangle obtenu a les mêmes côtés (I.22), donc le même angle (I.8).',
     ],
   },
