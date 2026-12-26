@@ -219,8 +219,11 @@ export class ProofPlayer {
   startBuild() {
     const st = this.step;
     const scene = sceneFromFigure(this.fig, this.pts, this.visible);
-    // Les bouts des droites à tracer sont cerclés : on sait où construire.
-    const targets = [...new Map(st.build.need.flatMap((id) => this.fig.elems[id].p).map((k) => [k, this.pts[k]])).values()];
+    // Les bouts des droites à tracer sont cerclés, s'ils sont déjà sur la figure :
+    // on sait où construire, sans voir d'avance les points nouveaux.
+    const present = new Set([...this.visible].flatMap((id) => this.fig.elems[id]?.p || []));
+    const ends = [...new Set(st.build.need.flatMap((id) => this.fig.elems[id].p))].filter((k) => present.has(k));
+    const targets = ends.map((k) => this.pts[k]);
     this.board.setScene(scene, { tools: st.build.tools, givenLines: 'ext', targets });
     this.board.labels = this.ui.labels();
     this.board.render();
@@ -258,7 +261,7 @@ export class ProofPlayer {
     if (st.s) h += `<p class="stmt">${this.html(this.tokens, { blankFill: this.filled })}</p>`;
     if (this.phase === 'build') {
       const only = st.build.tools.length === 1 && st.build.tools[0] === 'segment';
-      h += `<p class="ask">À toi de construire : ${only ? 'joins les points cerclés sur la figure (outil Droite).' : 'utilise les outils au-dessus de la figure ; les points cerclés montrent où.'}</p>`;
+      h += `<p class="ask">À toi de construire : ${only ? 'joins les points cerclés sur la figure (outil Droite).' : 'utilise les outils au-dessus de la figure ; les points cerclés montrent d’où partir.'}</p>`;
     } else if (this.hardBlank) {
       const kind = {
         seg: 'touche sur la figure la droite qui remplace le « ? »', ang: 'touche sur la figure l’angle qui remplace le « ? »',
