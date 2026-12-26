@@ -223,6 +223,8 @@ export class Board {
     drawScene(this.sceneLayer, this.scene, this.vals, {
       labels: this.labels, hl, givenLines: this.opts.givenLines || 'full', angles: this.opts.angles, box: this.box,
     });
+    // Points à joindre (étape « Trace » d'une démonstration) : cerclés.
+    for (const p of this.opts.targets || []) h('circle', { cx: p.x, cy: p.y, r: 22, class: 'target-ring' }, this.sceneLayer);
     this.renderPreview();
   }
 

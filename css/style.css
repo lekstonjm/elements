@@ -347,3 +347,6 @@ line.hl { stroke-width: 8; }
 /* Livre V : dans les phrases, les barres gardent leur taille naturelle. */
 .proof .say .glyph.glyph-bar { height: auto; vertical-align: middle; }
 .near { margin: .2em 0 .8em; padding: .5em .8em; border-left: 3px solid var(--red); font-style: italic; }
+/* Points à joindre pendant une étape « Trace » */
+.target-ring { fill: rgba(201, 51, 42, .08); stroke: var(--red); stroke-width: 4; stroke-dasharray: 8 5; pointer-events: none; animation: target-pulse 1.4s ease-in-out infinite; }
+@keyframes target-pulse { 50% { stroke-opacity: .35; } }

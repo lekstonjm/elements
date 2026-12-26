@@ -242,7 +242,7 @@ function glyphRaw(fig, pts, id) {
       return `<line x1="${fmt(a0.x)}" y1="${fmt(a0.y)}" x2="${fmt(a1.x)}" y2="${fmt(a1.y)}" stroke="${COLORS[q.c]}" stroke-width="8"/>`;
     }
     if (q.t === 'seg') {
-      return `<line x1="${fmt(Q[0].x)}" y1="${fmt(Q[0].y)}" x2="${fmt(Q[1].x)}" y2="${fmt(Q[1].y)}" stroke="${COLORS[q.c]}" stroke-width="5" stroke-linecap="round"${q.dash ? ' stroke-dasharray="4 3"' : ''}/>`;
+      return `<line x1="${fmt(Q[0].x)}" y1="${fmt(Q[0].y)}" x2="${fmt(Q[1].x)}" y2="${fmt(Q[1].y)}" stroke="${COLORS[q.c]}"${q.dash ? ' stroke-width="3.5" stroke-linecap="butt" stroke-dasharray="7 6"' : ' stroke-width="5" stroke-linecap="round"'}/>`;
     }
     return `<polygon points="${Q.map((p) => `${fmt(p.x)},${fmt(p.y)}`).join(' ')}" fill="${COLORS[q.c]}" stroke="${COLORS.k}" stroke-width="1" stroke-linejoin="round"/>`;
   }).join(''));

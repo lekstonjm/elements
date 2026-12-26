@@ -219,7 +219,9 @@ export class ProofPlayer {
   startBuild() {
     const st = this.step;
     const scene = sceneFromFigure(this.fig, this.pts, this.visible);
-    this.board.setScene(scene, { tools: st.build.tools, givenLines: 'ext' });
+    // Les bouts des droites à tracer sont cerclés : on sait où construire.
+    const targets = [...new Map(st.build.need.flatMap((id) => this.fig.elems[id].p).map((k) => [k, this.pts[k]])).values()];
+    this.board.setScene(scene, { tools: st.build.tools, givenLines: 'ext', targets });
     this.board.labels = this.ui.labels();
     this.board.render();
     this.board.on('change', () => {
@@ -255,7 +257,8 @@ export class ProofPlayer {
     if (st.say) h += `<p class="say">${this.html(parseTokens(st.say))}</p>`;
     if (st.s) h += `<p class="stmt">${this.html(this.tokens, { blankFill: this.filled })}</p>`;
     if (this.phase === 'build') {
-      h += '<p class="ask">À toi de construire : utilise les outils au-dessus de la figure.</p>';
+      const only = st.build.tools.length === 1 && st.build.tools[0] === 'segment';
+      h += `<p class="ask">À toi de construire : ${only ? 'joins les points cerclés sur la figure (outil Droite).' : 'utilise les outils au-dessus de la figure ; les points cerclés montrent où.'}</p>`;
     } else if (this.hardBlank) {
       const kind = {
         seg: 'touche sur la figure la droite qui remplace le « ? »', ang: 'touche sur la figure l’angle qui remplace le « ? »',
