@@ -13,11 +13,16 @@ livre après livre :
 - **Livre IV** (16 problèmes) : les figures inscrites et circonscrites — cercle
   inscrit et circonscrit, carré, triangle d’or (IV.10), pentagone, hexagone et
   pentédécagone ;
-- **Livre V** (commencé) : les rapports d’Eudoxe. Les grandeurs sont des barres
-  de couleur et leurs multiples des rangées de copies. Trois **expériences** sur
+- **Livre V** : les rapports d’Eudoxe. Les grandeurs sont des barres de
+  couleur et leurs multiples des rangées de copies. Trois **expériences** sur
   la balance des équimultiples ouvrent le livre (le côté et la diagonale, le
-  même rapport, un plus grand rapport) ; V.1 à V.6 se démontrent, V.7 à V.25
-  sont admises pour l’instant.
+  même rapport, un plus grand rapport), puis les 25 propositions ; V.1, V.2,
+  V.3 et V.5 ont un prolongement par récurrence ;
+- **Livre VI** (commencé) : les figures semblables. Théorèmes VI.1 à VI.6, VI.8,
+  VI.14 à VI.17, VI.19 et VI.31 (Pythagore pour toutes les figures) ; problèmes
+  VI.9 (le tiers), VI.10 à VI.13 (couper semblablement, troisième, quatrième et
+  moyenne proportionnelles), VI.18 (figure semblable) et VI.30 (extrême et
+  moyenne raison). Les autres sont admises pour l’instant.
 
 La direction artistique
 reprend l’édition d’Oliver Byrne (1847). Les figures sont faites de traits
@@ -93,7 +98,7 @@ Progression et étoiles sont enregistrées dans le navigateur (`localStorage`). 
 | `js/proof.js` | déroulé d’une démonstration |
 | `js/game.js`, `js/main.js` | écrans, sommaire, progression |
 | `js/data/levels.js`, `levels2.js` | **les niveaux** du Livre I (données) |
-| `js/data/book2.js` … `book5.js` | les niveaux des livres II à V |
+| `js/data/book2.js` … `book6.js` | les niveaux des livres II à VI (`book5b.js` : V.7 à V.25) |
 | `js/balance.js` | la balance d’Eudoxe (expériences du Livre V) |
 | `js/data/reasons.js` | définitions, postulats, notions communes, énoncés |
 

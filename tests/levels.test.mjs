@@ -402,6 +402,74 @@ const SOLUTIONS = {
     t.use('circle', [F, O]); const C = t.inter(t.lastCircle(), 'gcO', close(120));
     t.use('segment', [C, t.pt(at(144))]);
   },
+  'VI.9'(t) {
+    const A = t.id('A'), B = t.id('B');
+    const Cp = t.pt({ x: 500, y: 200 });
+    t.use('segment', [A, Cp]); const ac = t.lastLine();
+    const D = t.pt({ x: 290, y: 354 });
+    t.use('compass', [A, D, D]); const E = t.inter(t.lastCircle(), ac, (ps) => ps.find((p) => p.x > 300));
+    t.use('compass', [A, D, E]); const F = t.inter(t.lastCircle(), ac, (ps) => ps.find((p) => p.x > 400));
+    t.use('segment', [F, B]); const fb = t.lastLine();
+    t.use('parallel', [{ id: fb, t: 0.5 }, D]);
+    t.inter(t.lastLine(), 'gAB');
+  },
+  'VI.10'(t) {
+    const B = t.id('B'), C = t.id('C');
+    t.use('segment', [C, B]); const cb = t.lastLine();
+    t.use('parallel', [{ id: cb, t: 0.5 }, t.id('D')]); t.inter(t.lastLine(), 'gAB');
+    t.use('parallel', [{ id: cb, t: 0.5 }, t.id('E')]); t.inter(t.lastLine(), 'gAB');
+  },
+  'VI.11'(t) {
+    const A = t.id('A'), B = t.id('B'), C = t.id('C');
+    t.use('produce', [{ id: 'gAB', t: 0.9 }]);
+    t.use('produce', [{ id: 'gAC', t: 0.9 }]);
+    t.use('compass', [A, C, B]); const D = t.inter(t.lastCircle(), 'gAB', (ps) => ps.find((p) => p.x > 450));
+    t.use('segment', [B, C]); const bc = t.lastLine();
+    t.use('parallel', [{ id: bc, t: 0.5 }, D]);
+    t.inter(t.lastLine(), 'gAC');
+  },
+  'VI.12'(t) {
+    const g = t.pt({ x: 400, y: 520 });
+    t.use('segment', [g, t.pt({ x: 860, y: 520 })]); const l1 = t.lastLine();
+    t.use('segment', [g, t.pt({ x: 800, y: 270 })]); const l2 = t.lastLine();
+    t.use('compass', [t.id('A'), t.id('B'), g]); const h1 = t.inter(t.lastCircle(), l1);
+    t.use('compass', [t.id('C'), t.id('D'), h1]); const h2 = t.inter(t.lastCircle(), l1, (ps) => ps.find((p) => p.x > 700));
+    t.use('compass', [t.id('E'), t.id('F'), g]); const k1 = t.inter(t.lastCircle(), l2);
+    t.use('segment', [h1, k1]);
+    t.use('parallel', [{ id: t.lastLine(), t: 0.5 }, h2]);
+    t.inter(t.lastLine(), l2);
+  },
+  'VI.13'(t) {
+    const A = t.id('A'), B = t.id('B'), C = t.id('C');
+    t.use('mid', [A, C]); const M = t.lastPoint();
+    t.use('circle', [M, A]); const c = t.lastCircle();
+    t.use('perp', [{ id: 'gAB', t: 0.5 }, B]);
+    t.inter(t.lastLine(), c, (ps) => ps.find((p) => p.y < 400));
+  },
+  'VI.18'(t) {
+    const [A, B, C, D, E, F] = 'ABCDEF'.split('').map((k) => t.id(k));
+    const [a, b, c, d, e, f] = 'ABCDEF'.split('').map((k) => t.at(k));
+    const k = G.dist(a, b) / G.dist(c, d);
+    const th = Math.atan2(b.y - a.y, b.x - a.x) - Math.atan2(d.y - c.y, d.x - c.x);
+    const map = (z) => G.add(a, G.mul(G.rotate(G.sub(z, c), th), k));
+    const g = map(f), h = map(e);
+    t.use('angle', [F, C, D, A, B, g]); const r1 = t.lastLine();
+    t.use('angle', [C, D, F, B, A, g]); const r2 = t.lastLine();
+    const Gp = t.inter(r1, r2);
+    t.use('angle', [D, F, E, Gp, B, h]); const r3 = t.lastLine();
+    t.use('angle', [F, D, E, B, Gp, h]); const r4 = t.lastLine();
+    t.inter(r3, r4);
+  },
+  'VI.30'(t) {
+    const A = t.id('A'), B = t.id('B');
+    t.use('square', [A, B, { x: 450, y: 400 }]); const side = t.lastLine();
+    const C = t.pt({ x: 300, y: 560 });
+    t.use('mid', [A, C]); const E = t.lastPoint();
+    t.use('circle', [E, B]); const c = t.lastCircle();
+    t.use('produce', [{ id: side, t: 0.9 }]);
+    const F = t.inter(c, side, (ps) => ps.find((p) => p.y < 260));
+    t.use('square', [F, A, { x: 450, y: 180 }]);
+  },
   'I.46'(t) {
     const A = t.id('A'), B = t.id('B');
     t.use('perp', [{ id: 'gAB', t: 0.5 }, A]); const l1 = t.lastLine();

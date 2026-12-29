@@ -200,6 +200,7 @@ export const DEFINITIONS5 = {
   VD5: 'Des grandeurs sont dites être en même rapport, la première à la deuxième et la troisième à la quatrième, quand des équimultiples quelconques de la première et de la troisième, et d’autres équimultiples quelconques de la deuxième et de la quatrième, sont tels que les premiers équimultiples surpassent les seconds, leur sont égaux, ou leur sont inférieurs, ensemble.',
   VD6: 'Les grandeurs qui ont le même rapport sont dites proportionnelles.',
   VD7: 'Quand, des équimultiples, le multiple de la première surpasse le multiple de la deuxième, mais que le multiple de la troisième ne surpasse pas le multiple de la quatrième, la première est dite avoir avec la deuxième un plus grand rapport que la troisième avec la quatrième.',
+  VD9: 'Quand trois grandeurs sont proportionnelles, la première est dite avoir avec la troisième une raison doublée de celle qu’elle a avec la deuxième.',
   VD12: 'Raison alterne : prendre l’antécédent à l’antécédent, et le conséquent au conséquent.',
   VD13: 'Raison inverse : prendre le conséquent comme antécédent, et l’antécédent comme conséquent.',
   VD14: 'Composition de raison : prendre l’antécédent avec le conséquent, comme une seule grandeur, au conséquent.',
@@ -237,6 +238,50 @@ export const PROPS5 = [null,
   'Si quatre grandeurs sont proportionnelles, la plus grande et la plus petite prises ensemble sont plus grandes que les deux autres.',
 ];
 
+// ------------------------------------------------------------ Livre VI --
+export const DEFINITIONS6 = {
+  VID1: 'Les figures rectilignes semblables sont celles qui ont les angles égaux chacun à chacun, et les côtés autour des angles égaux proportionnels.',
+  VID2: 'Deux figures sont réciproques lorsque, dans chacune, se trouvent un antécédent et un conséquent de raison.',
+  VID3: 'Une droite est coupée en extrême et moyenne raison, quand la droite entière est au plus grand segment comme le plus grand segment est au plus petit.',
+  VID4: 'La hauteur d’une figure est la perpendiculaire menée du sommet sur la base.',
+};
+
+export const PROPS6 = [null,
+  'Les triangles et les parallélogrammes qui ont la même hauteur sont entre eux comme leurs bases.',
+  'Si l’on mène une droite parallèle à l’un des côtés d’un triangle, elle coupe proportionnellement les deux autres côtés ; et si deux côtés d’un triangle sont coupés proportionnellement, la droite qui joint les points de section est parallèle au côté restant.',
+  'Si l’angle d’un triangle est partagé en deux parties égales par une droite qui coupe la base, les segments de la base ont la même raison que les côtés restants ; et réciproquement.',
+  'Dans les triangles équiangles, les côtés autour des angles égaux sont proportionnels, et les côtés homologues sont opposés aux angles égaux.',
+  'Si deux triangles ont leurs côtés proportionnels, ils sont équiangles, et les angles opposés aux côtés homologues sont égaux.',
+  'Si deux triangles ont un angle égal à un angle, et les côtés autour de ces angles proportionnels, ils sont équiangles, et les angles opposés aux côtés homologues sont égaux.',
+  'Si deux triangles ont un angle égal à un angle, les côtés autour d’autres angles proportionnels, et chacun des angles restants à la fois plus petit, ou à la fois non plus petit, qu’un droit, ils sont équiangles.',
+  'Si, dans un triangle rectangle, on mène une perpendiculaire de l’angle droit sur la base, les triangles adjacents à la perpendiculaire sont semblables au triangle entier et semblables entre eux.',
+  'D’une droite donnée, retrancher une partie demandée.',
+  'Couper une droite donnée, non coupée, semblablement à une droite donnée coupée.',
+  'Deux droites étant données, en trouver une troisième proportionnelle.',
+  'Trois droites étant données, en trouver une quatrième proportionnelle.',
+  'Deux droites étant données, en trouver une moyenne proportionnelle.',
+  'Dans les parallélogrammes égaux et équiangles, les côtés autour des angles égaux sont réciproquement proportionnels ; et les parallélogrammes équiangles dont les côtés autour des angles égaux sont réciproquement proportionnels sont égaux.',
+  'Dans les triangles égaux qui ont un angle égal à un angle, les côtés autour des angles égaux sont réciproquement proportionnels ; et réciproquement, ces triangles sont égaux.',
+  'Si quatre droites sont proportionnelles, le rectangle des extrêmes est égal au rectangle des moyennes ; et si le rectangle des extrêmes est égal au rectangle des moyennes, les quatre droites sont proportionnelles.',
+  'Si trois droites sont proportionnelles, le rectangle des extrêmes est égal au carré de la moyenne ; et réciproquement.',
+  'Sur une droite donnée, décrire une figure rectiligne semblable, et semblablement placée, à une figure rectiligne donnée.',
+  'Les triangles semblables sont entre eux en raison doublée de leurs côtés homologues.',
+  'Les polygones semblables se partagent en triangles semblables, égaux en nombre et homologues aux touts ; et ils sont entre eux en raison doublée de leurs côtés homologues.',
+  'Les figures rectilignes semblables à une même figure rectiligne sont semblables entre elles.',
+  'Si quatre droites sont proportionnelles, les figures rectilignes semblables et semblablement décrites sur ces droites sont proportionnelles ; et réciproquement.',
+  'Les parallélogrammes équiangles ont entre eux une raison composée des raisons de leurs côtés.',
+  'Dans tout parallélogramme, les parallélogrammes placés autour de la diagonale sont semblables au parallélogramme entier et semblables entre eux.',
+  'Construire une figure rectiligne semblable à une figure donnée, et égale à une autre figure donnée.',
+  'Si d’un parallélogramme on retranche un parallélogramme semblable et semblablement placé, ayant un angle commun avec lui, il est placé autour de la même diagonale que le parallélogramme entier.',
+  'De tous les parallélogrammes appliqués à une même droite et défaillants de parallélogrammes semblables à celui qui est décrit sur sa moitié, le plus grand est celui qui est appliqué sur la moitié.',
+  'À une droite donnée, appliquer un parallélogramme égal à une figure rectiligne donnée, et défaillant d’un parallélogramme semblable à un parallélogramme donné.',
+  'À une droite donnée, appliquer un parallélogramme égal à une figure rectiligne donnée, et excédant d’un parallélogramme semblable à un parallélogramme donné.',
+  'Couper une droite finie donnée en extrême et moyenne raison.',
+  'Dans les triangles rectangles, la figure décrite sur le côté opposé à l’angle droit est égale aux figures semblables, et semblablement décrites, sur les côtés qui comprennent l’angle droit.',
+  'Si deux triangles, qui ont deux côtés proportionnels à deux côtés, sont joints par un angle de manière que leurs côtés homologues soient parallèles, les côtés restants sont en ligne droite.',
+  'Dans les cercles égaux, les angles, au centre comme à la circonférence, sont entre eux comme les arcs qui les sous-tendent.',
+];
+
 /** Les livres : énoncés et définitions propres. */
 export const BOOKS = {
   1: { props: PROPS, defs: DEFINITIONS, title: 'Les triangles, les parallèles et les parallélogrammes' },
@@ -244,6 +289,7 @@ export const BOOKS = {
   3: { props: PROPS3, defs: DEFINITIONS3, title: 'Le cercle : cordes, tangentes et angles inscrits' },
   4: { props: PROPS4, defs: DEFINITIONS4, title: 'Les polygones inscrits et circonscrits' },
   5: { props: PROPS5, defs: DEFINITIONS5, title: 'Les rapports et les proportions des grandeurs' },
+  6: { props: PROPS6, defs: DEFINITIONS6, title: 'Les figures semblables' },
 };
 
 /** Énoncé d'une proposition. */
