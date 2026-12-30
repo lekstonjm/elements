@@ -244,6 +244,7 @@ export const DEFINITIONS6 = {
   VID2: 'Deux figures sont réciproques lorsque, dans chacune, se trouvent un antécédent et un conséquent de raison.',
   VID3: 'Une droite est coupée en extrême et moyenne raison, quand la droite entière est au plus grand segment comme le plus grand segment est au plus petit.',
   VID4: 'La hauteur d’une figure est la perpendiculaire menée du sommet sur la base.',
+  VID5: 'Une raison est dite composée de raisons, quand les grandeurs de ces raisons, multipliées entre elles, font une raison : le rapport de K à M est composé de ceux de K à L et de L à M.',
 };
 
 export const PROPS6 = [null,

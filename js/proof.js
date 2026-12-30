@@ -104,6 +104,14 @@ export class ProofPlayer {
   /** Cadre la vue sur la figure complète (utile sur téléphone). */
   fit() {
     const ps = Object.values(this.pts);
+    // Un cercle déborde de ses points : on ajoute ses quatre extrêmes.
+    for (const e of Object.values(this.fig.elems || {})) {
+      if (e.t !== 'circ') continue;
+      const c = this.pts[e.p[0]], q = this.pts[e.p[1]];
+      if (!c || !q) continue;
+      const r = Math.hypot(q.x - c.x, q.y - c.y);
+      ps.push({ x: c.x - r, y: c.y - r }, { x: c.x + r, y: c.y + r });
+    }
     const xs = ps.map((p) => p.x), ys = ps.map((p) => p.y);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     let w = (x1 - x0) * 1.2 + 60, h = (y1 - y0) * 1.2 + 60;

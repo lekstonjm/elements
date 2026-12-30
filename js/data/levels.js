@@ -18,6 +18,7 @@ import { BOOK4 } from './book4.js';
 import { BOOK5 } from './book5.js';
 import { BOOK5B } from './book5b.js';
 import { BOOK6 } from './book6.js';
+import { BOOK6B } from './book6b.js';
 import { ordOf } from './reasons.js';
 
 const S = (p, c, o = {}) => ({ t: 'seg', p: [...p], c, ...o });
@@ -607,7 +608,7 @@ export const LEVELS = [
   },
 ];
 
-LEVELS.push(...MORE_LEVELS, ...BOOK2, ...BOOK3, ...BOOK4, ...BOOK5, ...BOOK5B, ...BOOK6);
+LEVELS.push(...MORE_LEVELS, ...BOOK2, ...BOOK3, ...BOOK4, ...BOOK5, ...BOOK5B, ...[...BOOK6, ...BOOK6B].sort((a, b) => a.n - b.n));
 for (const l of LEVELS) { l.book = l.book || 1; l.ord = l.ord ?? ordOf(l.book, l.n); }
 LEVELS.sort((a, b) => a.ord - b.ord);
 

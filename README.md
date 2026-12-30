@@ -18,11 +18,12 @@ livre après livre :
   la balance des équimultiples ouvrent le livre (le côté et la diagonale, le
   même rapport, un plus grand rapport), puis les 25 propositions ; V.1, V.2,
   V.3 et V.5 ont un prolongement par récurrence ;
-- **Livre VI** (commencé) : les figures semblables. Théorèmes VI.1 à VI.6, VI.8,
-  VI.14 à VI.17, VI.19 et VI.31 (Pythagore pour toutes les figures) ; problèmes
-  VI.9 (le tiers), VI.10 à VI.13 (couper semblablement, troisième, quatrième et
-  moyenne proportionnelles), VI.18 (figure semblable) et VI.30 (extrême et
-  moyenne raison). Les autres sont admises pour l’instant.
+- **Livre VI** (commencé) : les figures semblables. Théorèmes VI.1 à VI.8,
+  VI.14 à VI.17, VI.19 à VI.24, VI.31 (Pythagore pour toutes les figures),
+  VI.32 et VI.33 (les angles comme les arcs) ; problèmes VI.9 (le tiers),
+  VI.10 à VI.13 (couper semblablement, troisième, quatrième et moyenne
+  proportionnelles), VI.18 (figure semblable) et VI.30 (extrême et moyenne
+  raison). VI.25 à VI.29 (application des aires) sont admises pour l’instant.
 
 La direction artistique
 reprend l’édition d’Oliver Byrne (1847). Les figures sont faites de traits
@@ -98,7 +99,7 @@ Progression et étoiles sont enregistrées dans le navigateur (`localStorage`). 
 | `js/proof.js` | déroulé d’une démonstration |
 | `js/game.js`, `js/main.js` | écrans, sommaire, progression |
 | `js/data/levels.js`, `levels2.js` | **les niveaux** du Livre I (données) |
-| `js/data/book2.js` … `book6.js` | les niveaux des livres II à VI (`book5b.js` : V.7 à V.25) |
+| `js/data/book2.js` … `book6.js` | les niveaux des livres II à VI (`book5b.js` : V.7 à V.25, `book6b.js` : la suite du VI) |
 | `js/balance.js` | la balance d’Eudoxe (expériences du Livre V) |
 | `js/data/reasons.js` | définitions, postulats, notions communes, énoncés |
 
